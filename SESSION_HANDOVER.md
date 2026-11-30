@@ -1,5 +1,15 @@
 # Session-Handover — Momentum-Report
 
+**Nachtrag 30.11.2026:** **Vormonats-Ränge als Halte-Hilfe** (Lit-Check
+22.11., Arnott/Li/Linnainmaa) gebaut als **PR #95** — MANUAL, Easy mergt
+erst **nach** dem Stichtags-Handlauf am 01.12.2026 und dessen Prüfung
+(siehe §6). Zeigt je Markt unter den Top-5-Karten, wo die Top-5-Titel des
+Vormonats heute stehen (Rang/Sonderfall), inkl. Methodenwechsel-Hinweis;
+keine neue Schwelle, keine neue Kennzahl. Arnott/Li/Linnainmaa ist nur
+die Lit-Check-Begründung für diesen Auftrag, **nicht** auf der
+Methodik-Seite zitiert (in dieser Sitzung ohne Internetzugriff nicht
+gegen das Original prüfbar).
+
 **Nachtrag 03.11.2026:** PR #86 (Beleg-Zähler) gemergt (`5f6ccd8`).
 Erster Messpunkt (Lauf 97): DE 0 mit / 5 ohne Rohkurs — V3-Annahme für DE
 widerlegt (1 Messpunkt, §4 Punkt 16). PR #87 (Workflow-Hygiene:
@@ -1177,6 +1187,19 @@ Backlog-Punkt mehr, sondern eine Daueraufgabe — sie steht in den Lessons.
 Ausdrücklich **keine** Zusage, nur die Liste der Dinge, die als Nächstes
 sinnvoll wären — in dieser Reihenfolge:
 
+0a. **Vormonats-Ränge als Halte-Hilfe (Lit-Check 22.11., Arnott/Li/
+    Linnainmaa) — inhaltlich abgeschlossen, Merge offen.** Neuer Block
+    je Markt unter den Top-5-Karten: wo stehen die Top-5-Titel des
+    Vormonats jetzt (Rang aus der vollständigen `rangliste`, sonst
+    Sonderfall-Kaskade: ohne ausreichende Kurshistorie / nicht mehr in
+    der aktuellen Indexliste / generisch nicht bewertet), plus
+    Methodenwechsel-Hinweis bei geänderter Gewichtung. Reine Information,
+    keine Halte-/Verkaufsregel, keine neue Kennzahl. Gebaut als **PR
+    #95** — **MANUAL**, Easy mergt erst **nach** dem Stichtags-Handlauf
+    am 01.12.2026 und dessen Prüfung. Arnott/Li/Linnainmaa ist nur die
+    Lit-Check-Begründung für den Auftrag, bewusst **nicht** auf der
+    Methodik-Seite zitiert (kein Internetzugriff in dieser Sitzung, um
+    die Quelle gegen das Original zu prüfen).
 0. **Methodenwechsel US (Score 100/0 ab Ranking 2026-11) — inhaltlich
    abgeschlossen, Merge von PR #85 offen.** PR 1 (Rechnung, Fahrplan) ist
    PR #83, **gemergt** (`f5a21b3`); **PR 2** (Methodik-Seite und Karten)

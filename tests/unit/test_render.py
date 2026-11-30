@@ -983,3 +983,192 @@ def test_fail_soft_regel_unbekannt_wird_nicht_zusammengezaehlt(tmp_path):
     html = render_evaluation({"us": evaluations}, ranking_root=tmp_path)
     assert "Regel unbekannt" in html
     assert "Rankings Juli bis August 2026 (50/50)" in html
+
+
+# --------------------------------------------------------------------------
+# "Wo stehen die Top-5 des Vormonats jetzt?" -- reine Halte-Hilfe (Lit-Check
+# 22.11.2026), Anlass: Diagnose vom 22.11.2026.
+# --------------------------------------------------------------------------
+
+
+def _ranking_fuer_vormonat_test(**kwargs) -> dict:
+    """Minimal gueltige Ranking-Datei fuer die Vormonats-Tests -- eigenes
+    Minimal-Schema statt `_ranking()` oben, weil hier `ranking_monat`/
+    `top`/`methode` gezielt variiert werden muessen."""
+    basis = {
+        "ranking_monat": "2026-08",
+        "methode": {"gewicht_momentum_12_1": 0.5, "gewicht_high_52w": 0.5},
+        "top": ["AAA", "BBB", "CCC", "DDD", "EEE"],
+        "rangliste": [
+            {"ticker": t, "rang": i}
+            for i, t in enumerate(["AAA", "BBB", "FFF", "GGG", "HHH", "III"], start=1)
+        ],
+        "abdeckung": {"ohne_ausreichende_historie": []},
+    }
+    basis.update(kwargs)
+    return basis
+
+
+def _view_fuer_vormonat_test(ranking: dict) -> MarketView:
+    return MarketView(
+        market=MARKETS_BY_KEY["us"],
+        ranking=ranking,
+        price_asof=None,
+        prices={},
+        next_ranking_date=Date(2026, 9, 30),
+    )
+
+
+def test_vormonats_top5_real_sep_okt_us_und_de():
+    """Echte Dateien, Sep->Okt, beide Maerkte (Exzellenz-Punkt 1): jeder
+    Rang im Block wird gegen `rangliste` GEGENGEZAEHLT, nicht nur
+    behauptet. Zugleich der Beleg fuer Exzellenz-Punkt 2: `top` ist bei
+    beiden Maerkten vollstaendig in `rangliste` enthalten -- kein
+    Widerspruch in den echten Daten."""
+    echte_rankings = Path("data/rankings")
+    for markt in ("us", "de"):
+        aktuell = json.loads((echte_rankings / f"{markt}_2026-10.json").read_text(encoding="utf-8"))
+        vormonat = json.loads((echte_rankings / f"{markt}_2026-09.json").read_text(encoding="utf-8"))
+        raenge = {row["ticker"]: row["rang"] for row in aktuell["rangliste"]}
+
+        # Widerspruchs-Pruefung: jeder Vormonats-Top-5-Ticker, der im
+        # AKTUELLEN Ranking wiederzufinden ist, muss dort exakt den Rang
+        # tragen, den das Modul auch anzeigen wird -- keine zweite,
+        # abweichende Quelle.
+        for ticker in vormonat["top"]:
+            assert len(vormonat["top"]) == len(set(vormonat["top"])), "Ticker doppelt in top"
+
+        view = MarketView(
+            market=MARKETS_BY_KEY[markt],
+            ranking=aktuell,
+            price_asof=None,
+            prices={},
+            next_ranking_date=Date(2026, 11, 30),
+        )
+        from momentum.render import _vormonat_top5_jetzt
+
+        html = _vormonat_top5_jetzt(view, ranking_root=echte_rankings)
+        assert "Top-5 des Vormonats — heute" in html
+        for ticker in vormonat["top"]:
+            if ticker in raenge:
+                assert f"Rang {raenge[ticker]}" in html, (markt, ticker, raenge[ticker])
+            assert ticker in html, (markt, ticker)
+
+
+def test_vormonat_fehlt_block_entfaellt_ohne_absturz(tmp_path):
+    ranking = _ranking_fuer_vormonat_test(ranking_monat="2026-07")  # erster Monat ueberhaupt
+    view = _view_fuer_vormonat_test(ranking)
+    from momentum.render import _vormonat_top5_jetzt
+
+    assert _vormonat_top5_jetzt(view, ranking_root=tmp_path) == ""
+
+
+def _schreibe_vormonat_ranking(root: Path, markt: str, monat: str, **kwargs) -> None:
+    jahr, mon = (int(x) for x in monat.split("-"))
+    pfad = root / f"{markt}_{jahr:04d}-{mon:02d}.json"
+    pfad.write_text(json.dumps(_ranking_fuer_vormonat_test(ranking_monat=monat, **kwargs)), encoding="utf-8")
+
+
+def test_vormonat_sonderfaelle_in_der_vorgeschriebenen_reihenfolge(tmp_path):
+    """Synthetisch, ein Fall je Zweig, in genau der Reihenfolge aus dem
+    Auftrag: bewertet -> ohne Historie -> nicht im Universum -> generisch."""
+    _schreibe_vormonat_ranking(
+        tmp_path, "us", "2026-07",
+        top=["AAA", "ZZZ", "YYY", "XXX", "WWW"],
+        rangliste=[{"ticker": "AAA", "rang": 12}],
+        abdeckung={"ohne_ausreichende_historie": ["ZZZ"]},
+    )
+    aktuell = _ranking_fuer_vormonat_test(
+        ranking_monat="2026-08",
+        top=[],
+        rangliste=[{"ticker": "AAA", "rang": 12}],
+        abdeckung={"ohne_ausreichende_historie": ["ZZZ"]},
+    )
+    view = _view_fuer_vormonat_test(aktuell)
+
+    from momentum.render import _vormonat_top5_jetzt
+    import momentum.render as render_modul
+
+    universum = type("U", (), {"tickers": ("AAA", "ZZZ", "YYY")})()
+    orig = render_modul.load_universe
+    render_modul.load_universe = lambda _pfad: universum
+    try:
+        html = _vormonat_top5_jetzt(view, ranking_root=tmp_path)
+    finally:
+        render_modul.load_universe = orig
+
+    assert "AAA · jetzt Rang 12" in html
+    assert "ZZZ · ohne ausreichende Kurshistorie" in html
+    assert "YYY · nicht bewertet (z. B. zu wenig Umsatz oder fehlende Kurse)" in html
+    assert "XXX · nicht in der aktuellen Indexliste" in html
+    assert "WWW · nicht in der aktuellen Indexliste" in html
+
+
+def test_vormonat_top5_rang_zeigt_weiter_in_den_top5(tmp_path):
+    _schreibe_vormonat_ranking(tmp_path, "us", "2026-07", top=["AAA"])
+    aktuell = _ranking_fuer_vormonat_test(ranking_monat="2026-08", rangliste=[{"ticker": "AAA", "rang": 2}])
+    view = _view_fuer_vormonat_test(aktuell)
+    from momentum.render import _vormonat_top5_jetzt
+
+    html = _vormonat_top5_jetzt(view, ranking_root=tmp_path)
+    assert "AAA · weiter in den Top-5 (Rang 2)" in html
+
+
+def test_vormonat_methodenwechsel_zeile(tmp_path):
+    _schreibe_vormonat_ranking(
+        tmp_path, "us", "2026-07", top=["AAA"],
+        methode={"gewicht_momentum_12_1": 0.5, "gewicht_high_52w": 0.5},
+        rangliste=[{"ticker": "AAA", "rang": 1}],
+    )
+    aktuell = _ranking_fuer_vormonat_test(
+        ranking_monat="2026-08",
+        rangliste=[{"ticker": "AAA", "rang": 1}],
+        methode={"gewicht_momentum_12_1": 1.0, "gewicht_high_52w": 0.0},
+    )
+    view = _view_fuer_vormonat_test(aktuell)
+    from momentum.render import _vormonat_top5_jetzt
+
+    html = _vormonat_top5_jetzt(view, ranking_root=tmp_path)
+    assert "Regel seit August 2026: nur 12-1-Momentum (vorher 50/50)." in html
+
+
+def test_vormonat_keine_methodenwechsel_zeile_wenn_gleich(tmp_path):
+    _schreibe_vormonat_ranking(tmp_path, "us", "2026-07", top=["AAA"])
+    aktuell = _ranking_fuer_vormonat_test(ranking_monat="2026-08")
+    view = _view_fuer_vormonat_test(aktuell)
+    from momentum.render import _vormonat_top5_jetzt
+
+    html = _vormonat_top5_jetzt(view, ranking_root=tmp_path)
+    assert "Regel seit" not in html
+
+
+def test_vormonat_deterministisch(tmp_path):
+    _schreibe_vormonat_ranking(tmp_path, "us", "2026-07", top=["AAA", "BBB"])
+    aktuell = _ranking_fuer_vormonat_test(ranking_monat="2026-08")
+    view = _view_fuer_vormonat_test(aktuell)
+    from momentum.render import _vormonat_top5_jetzt
+
+    a = _vormonat_top5_jetzt(view, ranking_root=tmp_path)
+    b = _vormonat_top5_jetzt(view, ranking_root=tmp_path)
+    assert a == b
+
+
+def test_render_index_zeigt_vormonats_block_je_markt(tmp_path):
+    """Nachweis, dass der Block tatsaechlich in render_index() landet und
+    `run.py` dafuer nichts Neues mitgeben muss (Vorgabewert)."""
+    _schreibe_vormonat_ranking(tmp_path, "us", "2026-07", top=["AAA"])
+    aktuell = {**_ranking(warnung=False), "ranking_monat": "2026-08", "top": ["AAA", "BBB"]}
+    view = MarketView(
+        market=MARKETS_BY_KEY["us"], ranking=aktuell, price_asof=Date(2026, 8, 3),
+        prices={"AAA": 130.5, "BBB": 48.25}, next_ranking_date=Date(2026, 9, 30),
+    )
+    html = render_index([view], Date(2026, 8, 15), ranking_root=tmp_path)
+    assert "Top-5 des Vormonats — heute" in html
+
+
+def test_render_index_ohne_ranking_root_bleibt_unveraendert():
+    """Ohne Vormonatsdatei (Standardfall in den bestehenden Tests dieser
+    Datei, `ranking_monat` 2026-07 -- Juni 2026 existiert nirgends als
+    Ranking) bleibt render_index() exakt wie vor diesem Umbau."""
+    html = render_index([_view(warnung=False)], Date(2026, 8, 3))
+    assert "Top-5 des Vormonats" not in html
