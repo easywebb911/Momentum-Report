@@ -31,7 +31,9 @@ from .kursvergleich import ZULASS_ABWEICHLER as KV_DE_ZULASS
 from .kursvergleich_us import TOLERANZ as KV_US_TOLERANZ
 from .kursvergleich_us import ZULASS_ABWEICHLER as KV_US_ZULASS
 from .ranking import RANKING_DIR, ranking_path, read_ranking
+from .scoring import shift_month
 from .sources import SCORE_COMPONENT_SOURCES, SOURCES, WEIGHTING_SOURCES, source
+from .universe import UniverseNotReady, load_universe
 
 Date = _dt.date
 
@@ -786,7 +788,104 @@ def _sektor_hinweis(view: MarketView) -> str:
     return f'\n  <p class="sektor-hinweis">{text}</p>'
 
 
-def _market_section(view: MarketView) -> str:
+# --------------------------------------------------------------------------
+# "Wo stehen die Top-5 des Vormonats jetzt?" -- reine Halte-Hilfe
+# (Lit-Check 22.11.2026, Hintergrund Arnott/Li/Linnainmaa 2024: bei
+# Momentum lohnt Halten bis zu deutlichem Abrutschen; die Schwelle dafuer
+# setzt NICHT dieses Werkzeug -- siehe Methodik-Seite). KEINE neue Regel,
+# KEIN Puffer, KEINE neue Kennzahl: nur der bereits vorhandene `rang` aus
+# dem aktuellen Ranking, nachgeschlagen fuer die Titel, die letzten Monat
+# in den Top-5 standen.
+# --------------------------------------------------------------------------
+
+
+def _vormonat_top5_zeile(ticker: str, ranking: dict, universum_tickers: set[str] | None) -> str:
+    """Eine Zeile fuer EINEN Vormonats-Top-5-Titel -- Reihenfolge der
+    Pruefungen wie im Auftrag festgelegt, nicht geraten:
+    1. im aktuellen Ranking bewertet -> Rang zeigen.
+    2. sonst: in `abdeckung.ohne_ausreichende_historie` -> Kurshistorie.
+    3. sonst: nicht mehr in der AKTUELLEN Universums-Datei -> Indexliste.
+    4. sonst (durch Ausschluss, nicht weiter unterscheidbar aus der
+       Ranking-Datei allein -- siehe Diagnose vom 22.11.2026): generische,
+       bewusst vage Meldung."""
+    for row in ranking["rangliste"]:
+        if row["ticker"] == ticker:
+            rang = row["rang"]
+            if rang <= TOP_N:
+                return f"{e(ticker)} · weiter in den Top-5 (Rang {rang})"
+            return f"{e(ticker)} · jetzt Rang {rang}"
+    if ticker in ranking["abdeckung"]["ohne_ausreichende_historie"]:
+        return f"{e(ticker)} · ohne ausreichende Kurshistorie"
+    if universum_tickers is not None and ticker not in universum_tickers:
+        return f"{e(ticker)} · nicht in der aktuellen Indexliste"
+    return f"{e(ticker)} · nicht bewertet (z. B. zu wenig Umsatz oder fehlende Kurse)"
+
+
+def _vormonat_top5_jetzt(view: MarketView, *, ranking_root: Path = RANKING_DIR) -> str:
+    """HTML-Block oder "" (kein Vormonat -- normal beim ersten Monat
+    ueberhaupt, oder die Vormonatsdatei ist aus irgendeinem Grund nicht
+    lesbar: fail-soft, niemals ein Abbruch -- siehe Modul-Docstring oben
+    und PR-Text, Mini-Stopp-Punkt).
+
+    `ranking_root` ist injizierbar wie bei `render_evaluation` (PR #85) --
+    ohne eigenen Wert liest diese Funktion aus dem echten `data/rankings/`.
+    """
+    ranking = view.ranking
+    jahr, monat = (int(x) for x in ranking["ranking_monat"].split("-"))
+    prev_jahr, prev_monat = shift_month(jahr, monat, -1)
+    pfad = ranking_path(view.market.key, prev_jahr, prev_monat, ranking_root)
+    if not pfad.exists():
+        return ""
+    try:
+        prev = read_ranking(pfad)
+    except (OSError, json.JSONDecodeError):
+        return ""
+    prev_top = prev.get("top")
+    if not prev_top:
+        return ""
+
+    # Universums-Abgleich ist eine NAEHERUNG (Diagnose 22.11.2026): die
+    # Universums-Datei ist ein aktueller Snapshot, kein historisch
+    # eingefrorener Stand -- "nicht mehr im Index" heisst hier "aktuell
+    # nicht mehr", nicht zwingend "schon am Stichtag nicht mehr". Fail-soft:
+    # ist die Datei nicht lesbar, faellt dieser EINE Pruefschritt aus,
+    # der Block selbst bleibt stehen (Sonderfaelle landen dann in der
+    # letzten, generischen Kategorie statt in "nicht im Index").
+    try:
+        universum_tickers = set(load_universe(view.market.universe_file).tickers)
+    except (UniverseNotReady, OSError):
+        universum_tickers = None
+
+    zeilen = "\n".join(
+        f"    <p class=\"cov\">{_vormonat_top5_zeile(ticker, ranking, universum_tickers)}</p>"
+        for ticker in prev_top
+    )
+
+    # Methodenwechsel zwischen Vormonat und aktuellem Ranking (Fahrplan,
+    # PR #83/#84/#85): die Gewichte kommen aus BEIDEN Ranking-Dateien
+    # selbst, nie aus config.py -- dieselbe Regel wie bei der Karte/dem
+    # Gesamtrueckblick. Fehlt das Feld (aeltere Datei), fail-soft: keine
+    # Zeile, kein Vergleich geraten.
+    wechsel_zeile = ""
+    alte_methode = prev.get("methode") or {}
+    neue_methode = ranking.get("methode") or {}
+    alt = (alte_methode.get("gewicht_momentum_12_1"), alte_methode.get("gewicht_high_52w"))
+    neu = (neue_methode.get("gewicht_momentum_12_1"), neue_methode.get("gewicht_high_52w"))
+    if None not in alt and None not in neu and alt != neu:
+        monat_text = de_monat(ranking["ranking_monat"])
+        wechsel_zeile = (
+            f'\n    <p class="cov">Regel seit {e(monat_text)}: '
+            f"{e(_eval_regel_text(neu))} (vorher {e(_eval_regel_text(alt))}).</p>"
+        )
+
+    return f"""
+  <div>
+    <p class="market-meta">Top-5 des Vormonats — heute</p>
+{zeilen}{wechsel_zeile}
+  </div>"""
+
+
+def _market_section(view: MarketView, *, ranking_root: Path = RANKING_DIR) -> str:
     market = view.market
     ranking = view.ranking
     rows = ranking["rangliste"][:TOP_N]
@@ -804,7 +903,7 @@ def _market_section(view: MarketView) -> str:
 {_trend_banner(view)}{_sektor_hinweis(view)}
   <div class="cards">
 {chr(10).join(_card(row, view) for row in rows)}
-  </div>
+  </div>{_vormonat_top5_jetzt(view, ranking_root=ranking_root)}
   <p class="cov">
     Handelbarkeits-Filter, kein Signal: {cov["ohne_handelbarkeit"]} Titel unter
     {de_num(LIQUIDITY_MIN_MEDIAN_TURNOVER / 1_000_000, 0)}{NBSP}Mio.{NBSP}{e(market.currency)}
@@ -835,7 +934,9 @@ def _foot(extra: str = "") -> str:
 # --------------------------------------------------------------------------
 
 
-def render_index(views: list[MarketView], run_date: Date) -> str:
+def render_index(
+    views: list[MarketView], run_date: Date, *, ranking_root: Path = RANKING_DIR
+) -> str:
     ranked = [v for v in views if v.ranking]
     if ranked:
         # Reihenfolge bewusst die von `ranked` (== MARKETS, siehe run.py) --
@@ -891,7 +992,7 @@ def render_index(views: list[MarketView], run_date: Date) -> str:
     ]
     for view in views:
         if view.ranking:
-            body.append(_market_section(view))
+            body.append(_market_section(view, ranking_root=ranking_root))
         else:
             body.append(
                 f'<section class="market"><h2><span class="flag" aria-hidden="true">'
@@ -1689,6 +1790,21 @@ verändern.</p>
 <p>Fällt der letzte Werktag auf einen Feiertag, ist der Stichtag der letzte
 Tag mit Handel; das angezeigte Datum sagt immer, welcher Tag es wirklich
 war.</p>""",
+        ),
+        "<h2>Vormonats-Ränge als Halte-Hilfe</h2>",
+        _method_card(
+            "Was aus dem Vormonat wurde",
+            (),
+            """<p>Unter den aktuellen Top-5 zeigt die Übersicht zusätzlich, welchen
+Rang die Titel des <strong>Vormonats</strong> jetzt haben — oder ob sie
+nicht mehr bewertbar sind (z. B. nicht mehr handelbar oder nicht mehr im
+Index). Das ist reine Information zum eigenen Nachvollziehen, <strong>keine
+Halte- oder Verkaufsregel</strong> und keine neue Kennzahl: Rang und
+Gewichte stammen unverändert aus dem jeweils eingefrorenen Monats-Ranking.</p>
+<p>Ändert sich zwischen Vormonat und aktuellem Monat die Gewichtung (siehe
+oben, „Die zwei Zutaten des Scores"), steht das als Hinweis dabei — damit
+ein Rang-Sprung nicht fälschlich als Erfolg oder Rückgang der Methode
+gelesen wird, wenn er tatsächlich an der geänderten Regel liegt.</p>""",
         ),
         "<h2>Die Trend-Ampel</h2>",
         _method_card(

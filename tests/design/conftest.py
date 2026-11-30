@@ -134,7 +134,10 @@ def ranking(name: str, warnung: bool, gewichte: tuple[float, float] = (0.5, 0.5)
             "mit_kursen": 498,
             "nach_handelbarkeit": 470,
             "ohne_handelbarkeit": 28,
-            "ohne_ausreichende_historie": [],
+            # TICK6 steht nirgends im Ranking -- der Vormonats-Block (#86)
+            # muss ihn ueber diese Liste als "ohne ausreichende
+            # Kurshistorie" erkennen, nicht als generischen Rest.
+            "ohne_ausreichende_historie": ["TICK6"],
             "bewertet": 470,
         },
         "rangliste": [
@@ -149,7 +152,11 @@ def ranking(name: str, warnung: bool, gewichte: tuple[float, float] = (0.5, 0.5)
                 "rank_52w": 470 - i,
                 "rang": i + 1,
             }
-            for i in range(5)
+            # TICK5 (Rang 6) liegt bewusst AUSSERHALB der Top-5 (die bleibt
+            # bei 5 Eintraegen, s. "top" unten) -- nur so kann der
+            # Vormonats-Block (#86) einen "jetzt Rang 6"-Fall zeigen, der
+            # nicht in "weiter in den Top-5" faellt.
+            for i in range(6)
         ],
         "top": ["BRK-B", "TICK1", "TICK2", "TICK3", "TICK4"],
     }
@@ -286,7 +293,35 @@ def seite(tmp_path_factory):
             {t: e for t, e in META.items() if t != "TICK4"},
         ),
     ]
-    (ziel / "index.html").write_text(render_index(views, Date(2026, 8, 3)), encoding="utf-8")
+    # Vormonats-Ranking fuer den "Top-5 des Vormonats -- heute"-Block (#86):
+    # beide Maerkte teilen sich dieselben vier Vormonats-Top-Ticker, damit
+    # auf EINER Testseite alle vier Sonderfaelle in der vorgeschriebenen
+    # Reihenfolge stehen -- Rang in den Top-5 (TICK1), Rang ausserhalb
+    # (TICK5), fehlende Kurshistorie (TICK6) und ein Ticker, der in keiner
+    # echten Indexliste steht (GONE1). US trug im Vormonat noch 50/50 --
+    # zusammen mit der aktuellen US-Gewichtung 100/0 (s. oben) zeigt das
+    # auch die Methodenwechsel-Zeile; DE bleibt bei 50/50 ohne Hinweis.
+    index_ranking_root = ziel / "index-rankings"
+    index_ranking_root.mkdir(exist_ok=True)
+    _vormonat_top = ["TICK1", "TICK5", "TICK6", "GONE1"]
+    (index_ranking_root / "us_2026-06.json").write_text(
+        json.dumps({
+            "methode": {"gewicht_momentum_12_1": 0.5, "gewicht_high_52w": 0.5},
+            "top": _vormonat_top,
+        }),
+        encoding="utf-8",
+    )
+    (index_ranking_root / "de_2026-06.json").write_text(
+        json.dumps({
+            "methode": {"gewicht_momentum_12_1": 0.5, "gewicht_high_52w": 0.5},
+            "top": _vormonat_top,
+        }),
+        encoding="utf-8",
+    )
+    (ziel / "index.html").write_text(
+        render_index(views, Date(2026, 8, 3), ranking_root=index_ranking_root),
+        encoding="utf-8",
+    )
     (ziel / "methodik.html").write_text(render_methodik(), encoding="utf-8")
     (ziel / "konfluenz.html").write_text(
         render_konfluenz(KONFLUENZ_HISTORIE), encoding="utf-8"
