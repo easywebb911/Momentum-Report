@@ -84,6 +84,11 @@ def test_es_gibt_die_erwarteten_workflows():
         # ueber 48 Std. nicht mehr per ntfy_relay.yml gemeldet hat, das
         # kein einzelner Agenten-Lauf selbst melden kann.
         "agenten_kontrolle.yml",
+        # Wegwerf-Pruefung 52W-Kursbasis (tools/pruef_52w_kursbasis.py) --
+        # nur per Hand, schreibt nichts; wird nach dem einen Lauf per
+        # Rueckbau-PR samt Skript wieder entfernt (SESSION_HANDOVER.md §4
+        # Punkt 20).
+        "pruef_52w_kursbasis.yml",
     }
 
 
