@@ -56,11 +56,20 @@ from .kursvergleich import (
 )
 from . import konfluenz
 from . import kursvergleich_us
-from .notify import push_konfluenz_treffer, push_new_ranking, push_run_failed, push_test
+from .notify import (
+    push_konfluenz_treffer,
+    push_new_ranking,
+    push_run_failed,
+    push_stichtag_zurueckgehalten,
+    push_test,
+)
 from .split_waechter import pruefe_und_melde as _split_waechter_pruefen
 from .ranking import (
     RANKING_DIR,
+    WERKTAGE_BIS_ALARM,
     RankingNotPossible,
+    _letzter_kalender_werktag_des_monats,
+    _werktage_seit,
     build_ranking,
     due_months,
     existing_months,
@@ -70,6 +79,7 @@ from .ranking import (
     resolve_asof,
     write_ranking,
     zu_frueh_fuer_stichtag,
+    zurueckhaltungsgrund,
 )
 from .meta import load_meta
 from .riskfree import IRX_TICKER, QUELLE_FEHLT, riskfree_12m
@@ -327,6 +337,40 @@ def process_market(
 
         for year, month in needed:
             asof = resolve_asof(index_series, year, month, today)
+
+            # Stichtags-Pruefung V2 (SESSION_HANDOVER.md §4 Punkt 16, R1/R2):
+            # haelt NUR zurueck, waehlt NIE selbst einen anderen Stichtag.
+            # Ein Treffer bricht NICHT ab (kein RankingNotPossible) -- sonst
+            # wuerde genau die "Alles-oder-nichts"-Falle zurueckkommen, die
+            # V2 beheben soll: der Workflow-Schritt "Ergebnisse
+            # zurueckschreiben" committet nur bei vollem Erfolg des
+            # Python-Schritts (siehe .github/workflows/lauf.yml, `if:
+            # success()`) -- ein Abbruch hier wuerde also auch einen im
+            # SELBEN Lauf bereits fertig gerechneten anderen Markt
+            # unveroeffentlicht lassen. R5 (unten) stoppt deshalb nur die
+            # SCHLEIFE, nie den Lauf.
+            grund = zurueckhaltungsgrund(universe.tickers, bundle, asof, year, month, today)
+            if grund:
+                letzter_werktag = _letzter_kalender_werktag_des_monats(year, month)
+                vergangen = _werktage_seit(letzter_werktag, today)
+                log(
+                    f"[{market.key}] {year:04d}-{month:02d} zurueckgehalten "
+                    f"({vergangen} Werktag(e) seit {letzter_werktag}): {grund} "
+                    "Naechster Lauf prueft erneut."
+                )
+                status["monat_zurueckgehalten"] = {
+                    "monat": f"{year:04d}-{month:02d}",
+                    "grund": grund,
+                    "werktage_seit_monatsende": vergangen,
+                    # R3: laut erst ab dem dritten Werktag (vorher R4,
+                    # Ruhe -- nur die Log-Zeile oben). Der tatsaechliche
+                    # Push kommt aus main() (--no-push gilt dort fuer JEDEN
+                    # Push gleich, siehe push_new_ranking) -- process_market
+                    # selbst verschickt nie direkt.
+                    "alarm_faellig": vergangen >= WERKTAGE_BIS_ALARM,
+                }
+                break  # R5: der erste zurueckgehaltene Monat stoppt die spaeteren.
+
             log(f"[{market.key}] Ranking {year:04d}-{month:02d}, Stichtag {asof}")
             zins = riskfree_12m(
                 market.currency, index_series, asof,
@@ -369,9 +413,35 @@ def process_market(
                     f"[{market.key}] Monats-Rueckblick {prev_year:04d}-{prev_month:02d} "
                     f"geschrieben (Endkurs vom {asof})."
                 )
-        current = new_ranking
-        top = current["top"]
-        price_bundle = bundle
+        if new_ranking is not None:
+            current = new_ranking
+            top = current["top"]
+            price_bundle = bundle
+        else:
+            # R5: ALLE faelligen Monate wurden zurueckgehalten (die
+            # Schleife oben hat per `break` sofort beim ersten
+            # zurueckgehaltenen Monat angehalten) -- derselbe Rueckfall wie
+            # im Anzeige-Lauf (siehe `else`-Zweig unten), nur mit dem schon
+            # geladenen vollen Universums-Bundle statt eines eigenen
+            # Top-5-Abrufs. OHNE diesen Zweig wuerde `current["top"]`
+            # gleich darunter mit `None["top"]` abstuerzen -- genau die
+            # Absturzstelle, die R5 schliesst.
+            current = latest_ranking(market.key, ranking_root)
+            if current is None:
+                log(f"[{market.key}] Noch kein Ranking vorhanden.")
+                return (
+                    MarketView(
+                        market, {}, None, {}, last_weekday_of_month(today.year, today.month)
+                    ),
+                    None,
+                    status,
+                )
+            top = current["top"][:TOP_N]
+            log(
+                f"[{market.key}] Anzeige-Lauf (Stichtag zurueckgehalten): "
+                f"Kurse fuer {', '.join(top)}"
+            )
+            price_bundle = bundle
     else:
         # --- Anzeige-Lauf: NUR die Kurse der eingefrorenen Top-5 --------
         current = latest_ranking(market.key, ranking_root)
@@ -603,6 +673,17 @@ def main(
         statuses.append(status)
         if new_ranking:
             new_rankings.append(new_ranking)
+
+    # R3 der Stichtags-Pruefung V2 (siehe process_market): der Push kommt
+    # bewusst erst HIER, NACH der Schleife ueber BEIDE Maerkte -- ein
+    # zurueckgehaltener Monat bei einem Markt darf die Verarbeitung des
+    # anderen nie verzoegern oder verhindern (siehe Modul-Docstring zu
+    # zurueckhaltungsgrund() in ranking.py).
+    if not args.no_push:
+        for markt_der_schleife, status_der_schleife in zip(MARKETS, statuses):
+            befund = status_der_schleife.get("monat_zurueckgehalten")
+            if befund and befund.get("alarm_faellig"):
+                push_stichtag_zurueckgehalten(markt_der_schleife.name, befund["grund"])
 
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     (DOCS_DIR / "index.html").write_text(render_index(views, today), encoding="utf-8")

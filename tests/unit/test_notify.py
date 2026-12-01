@@ -268,6 +268,12 @@ def test_kein_herzschlag_push_vorhanden():
         # einer Tagesreihe findet -- ohne Fund bleibt der Lauf stumm
         # (siehe tests/unit/test_split_waechter.py).
         "push_split_verdacht",
+        # Kein Herzschlag: ranking.zurueckhaltungsgrund (Stichtags-Pruefung
+        # V2, SESSION_HANDOVER.md §4 Punkt 16) meldet sich ausschliesslich,
+        # wenn ein Monat am dritten Werktag nach Monatsende IMMER NOCH
+        # zurueckgehalten ist (R3) -- ein normaler Verzug von ein, zwei
+        # Werktagen bleibt stumm (siehe tests/unit/test_stichtag_pruefung.py).
+        "push_stichtag_zurueckgehalten",
         "push_test",
         # Auch kein Herzschlag: der Vertragstest laeuft zwar nach
         # Zeitplan, meldet sich aber ausschliesslich, wenn ein Vertrag

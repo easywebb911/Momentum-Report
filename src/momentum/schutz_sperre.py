@@ -190,6 +190,16 @@ GESCHUETZTE_SYMBOLE: dict[str, frozenset[str]] = {
             "zu_frueh_fuer_stichtag",
             "median_turnover",
             "build_ranking",
+            # Stichtags-Pruefung V2 (SESSION_HANDOVER.md §4 Punkt 16): haelt
+            # ein Einfrieren zurueck, waehlt aber nie selbst einen anderen
+            # Stichtag -- trotzdem Teil der Stichtags-Mechanik und damit
+            # hier, nicht nur ueber den AST-Vergleich von resolve_asof
+            # selbst, abgedeckt.
+            "_letzter_kalender_werktag_des_monats",
+            "_werktage_seit",
+            "WERKTAGE_BIS_FEIERTAG_ANGENOMMEN",
+            "WERKTAGE_BIS_ALARM",
+            "zurueckhaltungsgrund",
         }
     ),
     "src/momentum/konfluenz.py": frozenset(

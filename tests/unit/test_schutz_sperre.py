@@ -197,6 +197,25 @@ def test_symbol_verletzungen_erkennt_geaenderte_funktion():
     assert betroffen == ["build_ranking"]
 
 
+def test_zurueckhaltungsgrund_ist_in_ranking_py_geschuetzt():
+    """Stichtags-Pruefung V2 (SESSION_HANDOVER.md §4 Punkt 16): eine
+    Aenderung an der neuen Pruefung muss dieselbe ROT-Ampel ausloesen wie
+    eine Aenderung an resolve_asof/build_ranking selbst."""
+    namen = GESCHUETZTE_SYMBOLE["src/momentum/ranking.py"]
+    assert "zurueckhaltungsgrund" in namen
+    assert "_letzter_kalender_werktag_des_monats" in namen
+    assert "_werktage_seit" in namen
+    assert "WERKTAGE_BIS_FEIERTAG_ANGENOMMEN" in namen
+    assert "WERKTAGE_BIS_ALARM" in namen
+
+    basis = "def zurueckhaltungsgrund():\n    return None\n"
+    kopf = "def zurueckhaltungsgrund():\n    return 'immer zurueckhalten'\n"
+    betroffen = symbol_verletzungen(
+        "src/momentum/ranking.py", basis, kopf, namen
+    )
+    assert betroffen == ["zurueckhaltungsgrund"]
+
+
 def test_symbol_verletzungen_neu_angelegte_datei_zaehlt_als_beruehrung():
     betroffen = symbol_verletzungen("x.py", "", "WEIGHT_MOMENTUM_12_1 = 0.5\n", frozenset({"WEIGHT_MOMENTUM_12_1"}))
     assert betroffen == ["WEIGHT_MOMENTUM_12_1"]
