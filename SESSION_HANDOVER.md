@@ -273,6 +273,8 @@ volle Liste braucht: `git log --oneline --merges main`.
 | #91 | `6a9ea29`→`37a7986` | 14.11. | SESSION_HANDOVER.md: §4 Punkt 18 Lit-Check 14.11.2026 (Edge-Suche) — Residual-Momentum (Blitz/Huij/Martens) NICHT umstellen, Momentum und Dividende (Cannon/Lynch) NICHT bauen, beides Verdikt Easy | SELF |
 | #92 | `c1592cb`→`d722f1a` | 14.11. | **Trend-Ampel ehrlich:** Methodik-Karte und Ehrlichkeits-Hinweis sagen jetzt, dass die Ampel die Lage des Gesamtmarkts zeigt (Moskowitz/Ooi/Pedersen 2012) und kein Crash-Schutz für die Top-5 ist — Momentum-Crashes gingen überwiegend auf die Verlierer zurück (Daniel & Moskowitz 2016, Aussage korrigiert; neue Quelle Goyal/Jegadeesh/Subrahmanyam 2025). Rechnung/Schwelle/Farben/Ranking unverändert, nur `docs/methodik.html` ändert sich. Dazu §4 Punkt 18 um Funde 3–5 und Fazit der Edge-Suche ergänzt. Test `tests/unit/test_ampel_text.py`. Schutz-Sperre GRÜN | MANUAL |
 | #93 | `19d0e80`→`f2ec8cd` | 14.11. | **Folge zu #92 — Ampel-Banner ehrlich:** Warn-Banner der Startseite sagt jetzt „{Index} im Abwärtstrend (12 Monate unter Geldmarktzins …). Auch die Top-5 können mit dem Gesamtmarkt fallen. Reine Anzeige.“ statt „Momentum-Gefahrenlage … Momentum-Einbrüche“; Quellenkürzel Moskowitz/Ooi/Pedersen 2012. README und §4 Punkt 17 angeglichen. Festgeschriebener Wortlaut-Test bewusst angepasst. Startseite ohne Warnung byte-gleich; Rechnung/Schwelle/Farben/Ranking unverändert. Offen: Docstring in `scoring.py` (geschützt). Schutz-Sperre GRÜN | MANUAL |
+| #96 | `4665f6c` | 01.12. | **Stichtags-Prüfung V2 (Werktags-Wartezeit):** `ranking.zurueckhaltungsgrund()` (R1 Index-Lücke, R2 Titel-Lücke) in `run.py:process_market` direkt nach `resolve_asof()` — hält ein Monats-Ranking zurück, wählt aber nie selbst einen anderen Stichtag. R3 ab Werktag 3 ein neuer, eigener Push (`push_stichtag_zurueckgehalten`, bewusst nicht `push_run_failed`), aber erst nach beiden Märkten und ohne Abbruch. R5 schließt die Absturzstelle `run.py:372` (leeres `new_ranking`). Fünf neue Symbole in `GESCHUETZTE_SYMBOLE["ranking.py"]`. Tests `tests/unit/test_stichtag_pruefung.py` (reale Kalenderfälle DE 31.12./US Memorial Day/Karfreitag, R3/R5/R6 per Round-trip). Keine Ranking-Datei berührt. Schutz-Sperre ROT (erwartet, neue geschützte Symbole) | MANUAL |
+| #95 | `91ccc81`→`8bc932e` | 30.11. | **Top-5 des Vormonats — heute:** neuer Block je Markt unter den Top-5-Karten (Rang aus der vollständigen `rangliste`, Sonderfall-Kaskade ohne ausreichende Kurshistorie/nicht in der aktuellen Indexliste/generisch nicht bewertet, Methodenwechsel-Zeile). Injizierbarer `ranking_root` in `render_index`/`_market_section`, `run.py` unverändert. Keine neue Schwelle, keine neue Kennzahl. Lit-Check-Hintergrund Arnott/Li/Linnainmaa (2024), bewusst nicht als Quelle zitiert (nicht gegen das Original geprüft). Schutz-Sperre GRÜN | MANUAL |
 
 Bei PRs mit zwei Hashes ist der erste der Inhalts-Commit (der, den ein
 `git revert` tatsächlich braucht), der zweite der GitHub-Merge-Commit.
@@ -299,11 +301,13 @@ nicht im Originaltext vorgefunden. Rückwirkend nicht mehr korrigierbar
 | **laufend, montags** <!-- faellig: offen --> | `Datenquelle prüfen` läuft gegen Yahoo. | Schlägt sie fehl, ist die Kursquelle das Problem, nicht der Code. |
 | **offen, keine Frist** <!-- faellig: offen --> | **Reparatur-Agent, weitere Ausbaustufen?** PR #49 deckt genau eine von sieben real aufgetretenen Fehlerklassen ab (Datumsformat-Drift bei iShares) — bewusst schmal, siehe §4 Punkt 3. Ob und welche Fehlerklasse als Nächstes drankommt, ist **Easys Entscheid**, keine automatische Fortsetzung. | Diagnose vor PR #49 (siehe Session-Historie) hat sechs weitere Fehlerklassen benannt, von denen die meisten Domänenurteil brauchen und deshalb nicht sicher automatisierbar sind. |
 | **15.01.2027** <!-- faellig: 2027-01-15 --> | **Universum-Alter:** Universum ist dann 165 Tage alt; Warnung ab 31.01.2027 (180 Tage). Entscheidung Easy: neu bauen oder Warnung hinnehmen. | `UNIVERSUM_WARNSCHWELLE_TAGE` = 180 im Daten-Abdeckungs-Wächter; Universum-Stand 03.08.2026. |
-| **30.11.2026** (Montag, US-Stichtag) <!-- faellig: 2026-11-30 --> | **PR #84 (Methodik/Karten) ist gemergt (`022c8ff`) — die Seite nennt den Wechsel bereits.** **Erster US-Stichtag mit 100/0 — Gewichte in `data/rankings/us_2026-11.json` prüfen:** `methode.gewicht_momentum_12_1` = 1.0, `methode.gewicht_high_52w` = 0.0, Score = 100 × `perzentil_momentum`; `de_2026-11.json` weiter 0.5/0.5. **Zusätzlich: ist PR #85 (Evaluation) bis dahin gemergt?** Sonst zählt der Gesamtrückblick November versehentlich mit den Juli-Oktober-Monaten zusammen. | Siehe §4 Punkt 8, §7.6 — die Mechanik ist per Test belegt (`tests/unit/test_gewichts_fahrplan.py`), im echten Lauf noch nicht. |
-| **31.12.2026** (Donnerstag, US-Stichtag, zugleich Dezember-Lauf) <!-- faellig: 2026-12-31 --> | **Erster echter Test der Methodenwechsel-Anzeige auf der Evaluation-Seite** (PR #85) — der Dezember-Lauf erzeugt erstmals den Rückblick auf das November-Ranking (`ausgewerteter_monat` 2026-11, siehe evaluation.py: der Rückblick entsteht als Nebenprodukt des JEWEILS NÄCHSTEN Rankings). Prüfen: zeigt `docs/evaluation.html` für die USA jetzt zwei getrennte Gesamtrückblick-Blöcke ("Rankings Juli bis Oktober 2026 (50/50)" und "ab Ranking November 2026 (nur 12-1-Momentum)"), mit dem "Methodenwechsel"-Hinweis am November-Monat? Bleibt es bei einem einzigen Block oder fehlt der Hinweis: Fehler untersuchen, nicht nur hinnehmen. | Siehe §4 Punkt 8, §6 Punkt 0, PR #85 — bisher nur an synthetischen Daten geprüft, noch nie an einem echten Dezember-Lauf. |
-| **01.12.2026, 09:30 UTC** <!-- faellig: 2026-12-01 --> | **Stichtagslauf November von Hand starten** (Actions → Momentum-Lauf → Run workflow) und danach den Stichtag **30.11.** in `data/rankings/us_2026-11.json` UND `de_2026-11.json` prüfen (`stichtag` = `2026-11-30`). Ist er falsch (z. B. 27.11.): Datei über den bekannten Korrekturweg (§10, „Korrekturweg + Determinismus live bewiesen") löschen und neu bauen. | Diagnose §4 Punkt 16: der planmäßige Lauf (≈ 01.12. 00–02 UTC) bricht sehr wahrscheinlich ab (Adj Close des 30.11. fehlt noch); DE-Daten erfahrungsgemäß erst ab ≈ 09:15 UTC vollständig. Restrisiko „stiller falscher Stichtag", wenn dem Index der 30.11. fehlt. |
-| **ab 02.12.2026** <!-- faellig: 2026-12-02 --> | **ab 02.12.: V2 bauen (Entwurf siehe §4 Punkt 16)** (Stichtags-Vollständigkeitsprüfung) — MANUAL, Lauf-Pfad (`run.py:process_market`, neue Prüffunktion in `ranking.py` + `GESCHUETZTE_SYMBOLE`). Merge vor dem 31.12.2026 (DE-Feiertagsfall). | Entscheidung Easy, 01.11.2026. |
+| **31.12.2026** (Donnerstag, US-Stichtag, zugleich Dezember-Lauf) <!-- faellig: 2026-12-31 --> | **Erster echter Test der Methodenwechsel-Anzeige auf der Evaluation-Seite** (PR #85, gemergt seit 01.11.) — der Dezember-Lauf erzeugt erstmals den Rückblick auf das November-Ranking (`ausgewerteter_monat` 2026-11, siehe evaluation.py: der Rückblick entsteht als Nebenprodukt des JEWEILS NÄCHSTEN Rankings). Prüfen: zeigt `docs/evaluation.html` für die USA jetzt zwei getrennte Gesamtrückblick-Blöcke ("Rankings Juli bis Oktober 2026 (50/50)" und "ab Ranking November 2026 (nur 12-1-Momentum)"), mit dem "Methodenwechsel"-Hinweis am November-Monat? Bleibt es bei einem einzigen Block oder fehlt der Hinweis: Fehler untersuchen, nicht nur hinnehmen. | Siehe §4 Punkt 8, §6 Punkt 0, PR #85 — bisher nur an synthetischen Daten geprüft, noch nie an einem echten Dezember-Lauf. |
+| **31.12.2026 / 02.01.2027** <!-- faellig: 2026-12-31 --> | **Erster Stichtag mit V2 (Werktags-Wartezeit, §4 Punkt 16, PR #96):** DE-Feiertagsfall erwartet (Xetra 24./31.12. zu) — Stichtag **30.12.** nach zwei Werktagen (≈ 04.01.2027). Prüfen: hält `de_2026-12.json` tatsächlich bis dahin zurück (R1, kein Push, nur Log-Zeile), kommt dann 30.12. als Stichtag an, und zeigt der US-Markt (Xetra-unabhängig, 31.12. offen) weiterhin sofort seinen eigenen Dezember-Stichtag? | Entscheidung Easy 05.11.2026 (V2 statt V3); durchgespielter Kalenderfall, noch nie an einem echten Lauf geprüft. |
 | **beim nächsten Abbruch** <!-- faellig: offen --> | **Beim nächsten Abbruch "kein Titel mit vollstaendiger Historie" die Zahlen-Meldung (PR #80) und die neuen Beleg-Zähler (`[daten]`-Zeile) auswerten.** | Ursache inzwischen per Diagnose belegt (§4 Punkt 16); die Meldung bestätigt sie im Einzelfall. |
+
+**01.12.2026 Handlauf November erledigt, jetzt in §10:** Lauf 117,
+Stichtag 30.11. für US UND DE eingefroren (siehe §10 für die Gewichte
+und den ersten echten Vormonats-Block).
 
 **Aus der letzten Vorlage-Liste erledigt, jetzt in §10:** der 31.08.-Monats-
 Stichtag selbst (samt Überschuss-Ampel-Realprobe), der erste Vergleich
@@ -919,8 +923,9 @@ Task-Einstellungen und Bericht — aus diesem Repo nicht belegbar.
 
 **16. Oktober-Stichtag-Vorfall 30./31.10.2026 — zwei Abbrüche,
 Ursache seit der Diagnose vom 01.11. belegt (Yahoo-Verzögerung), Lücke
-„stiller falscher Stichtag" erkannt, Prüfung V3 entworfen.** *(siehe §3:
-Beleg-Zähler auswerten, 01.12. Handlauf, ab 02.12. V3 bauen)*
+„stiller falscher Stichtag" erkannt, V2 (Werktags-Wartezeit) gebaut.**
+*(V2 liegt als **PR #96** vor, siehe unten und §2 — MANUAL, Merge-Ziel
+Easy deutlich vor dem 31.12.2026)*
 
 *Diagnose 01.11.2026 (read-only), Ergebnis:*
 - **Ursache belegt, nicht mehr nur vermutet:** Yahoo liefert den
@@ -991,6 +996,54 @@ wenn dem **Index** der letzte Tag fehlt (der stille-Stichtag-Fall).
 die Absturzstelle `run.py:372` bei leerem `new_ranking` (§5 Punkt 4)
 und der Alarm ab Werktag 3 („bleibt dauerhaft unvollständig" → lauter
 Abbruch). Ersetzt die Entscheidung vom 01.11. (V3) oben.
+
+**01.12.2026: V2 gebaut, Regeln R1–R6 — PR #96, MANUAL.** Neue
+Prüffunktion `ranking.zurueckhaltungsgrund()` (plus zwei Kalender-Helfer
+und zwei Konstanten, alle neu in `GESCHUETZTE_SYMBOLE`), aufgerufen in
+`run.py:process_market()` direkt nach `resolve_asof()`:
+- **R1 (Index-Lücke):** liegt der letzte KALENDER-Werktag des Monats
+  nach dem von `resolve_asof()` gefundenen Stichtag und sind seither
+  unter zwei Werktage vergangen → zurückhalten; ab zwei Werktagen gilt
+  der gefundene Stichtag als Feiertag.
+- **R2 (Titel-Lücke):** haben am angenommenen Stichtag weniger als die
+  Hälfte der Titel, die überhaupt Kurse liefern, tatsächlich einen Kurs
+  genau an diesem Tag → zurückhalten (Yahoo-Verzug wie Lauf 94/95).
+  **Schwellen-Beleg geprüft, nicht angenommen:** die beiden bekannten
+  Verzugsfälle (Lauf 94 US, Lauf 95 DE) liegen bei 0 von N Titeln mit
+  Kurs, ein normaler Lauf seither nie unter „fast alle" (Lauf 96:
+  496/503 US, 81/81 DE) — 50 % trennt diese beiden bekannten Fälle mit
+  großem Abstand; eine echte Teillücke (z. B. 30 % fehlend) ist in
+  keinem bisherigen Lauf beobachtet und damit durch keinen Grenzfall
+  belegt. Kein Mini-Stopp, weil die Trennung trotzdem eindeutig ist —
+  siehe PR-Text für die vollen Zahlen.
+- **R3 (Alarm):** am dritten Werktag nach Monatsende immer noch
+  zurückgehalten → neuer Push `push_stichtag_zurueckgehalten`
+  (Sirene) — **bewusst nicht `push_run_failed`**, dessen fester Text
+  „nichts veröffentlicht" hier falsch wäre, wenn der andere Markt im
+  selben Lauf normal eingefroren wurde. Der Push kommt aus `main()`,
+  NACH der Schleife über beide Märkte — ein zurückgehaltener Monat löst
+  nie einen Abbruch aus und bremst den anderen Markt nicht (sonst käme
+  die „Alles-oder-nichts"-Falle zurück: der Workflow-Schritt „Ergebnisse
+  zurückschreiben" committet nur bei `success()` des Python-Schritts).
+- **R4 (Ruhe):** vor dem dritten Werktag nur eine Log-Zeile, kein Push.
+- **R5:** schließt die Absturzstelle `run.py:372` (`new_ranking` leer,
+  `current["top"]` crasht auf `None["top"]`) — Rückfall auf
+  `latest_ranking()` wie im normalen Anzeige-Zweig; der erste
+  zurückgehaltene Monat stoppt die Schleife (`break`), die
+  Monatsreihenfolge bleibt damit korrekt.
+- **R6:** ein manueller Lauf (`workflow_dispatch`, auch mit `datum`)
+  läuft durch dieselbe Prüfung — keine Sonderrolle, da `main()` keine
+  eigene Logik für „manuell" kennt.
+
+Tests: `tests/unit/test_stichtag_pruefung.py` (R1/R2 direkt gegen die
+Prüffunktion inkl. der realen Kalenderfälle DE 24./31.12.2026, US
+Memorial Day 31.05.2027, Karfreitag 30.03.2029; R3/R5/R6 per
+`process_market()`/`main()`-Round-trip, inkl. gemischt — ein Markt
+hält, der andere friert ein, in beiden Richtungen). Eingefrorene
+Rankings Juli–November unberührt (kein Dateizugriff in diesem PR auf
+`data/`), `tests/unit/test_freeze.py` (Nicht-Stichtag-Lauf
+byte-identisch) weiterhin grün. Schutz-Sperre erwartungsgemäß ROT
+(neue geschützte Symbole in `ranking.py`) — MANUAL, kein Selbst-Merge.
 
 *Vorgeschichte (Stand 31.10., unverändert belassen):*
 
@@ -1132,6 +1185,86 @@ kamen aus der 52-Wochen-Hälfte.
 
 **Fazit: Edge-Suche 14.11.: bei Large Caps long-only keine belegte
 Ergänzung zu 12-1-Momentum gefunden.**
+
+**19. Lit-Check 15.11.2026 — Rebalance-Timing-Glück (Zarattini & Pagani,
+SSRN 5747964) — geprüft, nicht gebaut.** *(entschieden, nichts zu tun)*
+
+Fund: Zarattini & Pagani, Arbeitsfassung SSRN 5747964 — Rebalance-Timing
+(welcher Kalendertag im Monat für den Stichtag gewählt wird) kann einen
+Teil der gemessenen Momentum-Rendite erklären ("Glück" der Zeitpunktwahl,
+nicht der Rangliste selbst). **Verdikt Easy: NICHT bauen** — ein
+Methodik-Satz dazu ist geplant (noch nicht geschrieben), der offen
+benennt, dass der monatliche Stichtag (letzter Handelstag) eine von
+mehreren möglichen Konventionen ist und der Zeitpunkt selbst einen Teil
+der Rendite mitbestimmen kann.
+
+**20. Lit-Check 29.11.2026 — 52-Wochen-Hoch: Kursbasis (Hou/Xue/Zhang
+2020, Anhang A.1.11) — Wirkung offen, Wegwerf-Prüflauf geplant NACH
+V2.** *(siehe §2/§6 — PR dieses Punkts folgt separat)*
+
+Befund (am Original geprüft im Sparring-Chat 29.11.2026): Hou/Xue/Zhang
+2020, Anhang A.1.11 definiert `high_52w` über den **split-adjusted**
+Kurs ("Close" bei Yahoo mit `auto_adjust=False`) — NICHT
+dividendenbereinigt. Das Tool rechnet `scoring.high_52w_ratio()`
+(`src/momentum/ranking.py:256`) durchgehend mit `bundle.adjusted`
+("Adj Close", dividenden- UND splitbereinigt, siehe `data.py`-
+Modul-Docstring). Betrifft nach dem aktuellen Gewichts-Fahrplan nur
+**DE** (50/50) direkt — die USA tragen seit 2026-11 0 % Gewicht auf
+`high_52w`, bei ihnen zählt aktuell nur die Kursbasis von
+`momentum_12_1` (Adj Close, dort laut Original korrekt).
+
+Diagnose 29.11.2026 (read-only): `bundle.close` (Yahoo "Close", nur
+splitbereinigt) liegt für jeden Tag bereits im Speicher, wird aber
+bisher nur für den Handelbarkeits-Filter gebraucht. Die tatsächliche
+Wirkung auf die DE-Top-5 (Juli–Oktober eingefroren) ist **nicht
+gezählt** — die alte Reihe (Close zum jeweiligen historischen Stichtag)
+ist nirgends gespeichert, nur `bundle.close` während eines laufenden
+Durchlaufs. Ein Wegwerf-Prüflauf (neuer Fetch mit `auto_adjust=False`,
+`high_52w_ratio` einmal mit Adj Close und einmal mit Close neu
+gerechnet, Top-5 gegeneinander gestellt) ist **für nach dem V2-Merge
+geplant**, noch nicht ausgeführt.
+
+Folgen einer Korrektur, vorab geprüft: `scoring.py` ist **vollständig**
+geschützt (`GESCHUETZTE_DATEIEN`), `ranking.py::build_ranking` als
+Symbol — eine Korrektur wäre **MANUAL**, Schutz-Sperre ROT. Zusätzlich:
+die Evaluation-Gruppierung (`render._eval_regel`) und der
+Methodenwechsel-Hinweis lesen ausschließlich `methode.gewicht_*` aus
+der Ranking-Datei — eine reine Formel-Korrektur bei gleichbleibenden
+Gewichten (DE bliebe 50/50) wäre dort **unsichtbar**. Eine Korrektur
+bräuchte deshalb zusätzlich eine eigene, sichtbare Methodenmarke (noch
+nicht entworfen), sonst verschwimmt ein echter Rechenwegwechsel mit
+einem reinen Gewichtswechsel.
+
+**21. ntfy.sh HTTP 429 — wiederholt (18.11., 29.11., 30.11., 01.12.2026)
+— Ursache geklärt, Entscheidung Easy: so lassen.** *(entschieden,
+nichts zu tun, Rückweg benannt)*
+
+Ursache (WebSearch/offizielle ntfy-Doku, 01.12.2026 geprüft): die
+Rate-Grenzen von ntfy.sh (250 Nachrichten/24 Std. je "Visitor") gelten
+**je IP-Adresse**, nicht je Nutzer-Konto — belegt per
+[docs.ntfy.sh/publish](https://docs.ntfy.sh/publish/) und
+[docs.ntfy.sh/config](https://docs.ntfy.sh/config/). Ein **kostenloses**
+ntfy-Konto ändert daran laut einem offenen Entwickler-Issue **nichts**:
+"Authenticated free-tier users should be rate-limited by user ID, not IP
+address" ([GitHub-Issue #1726](https://github.com/binwiederhier/ntfy/issues/1726))
+— nur **bezahlte** Tiers bekommen Konto- statt IP-basierte Zählung. Ein
+weiteres Issue ([#1963](https://github.com/binwiederhier/ntfy/issues/1963))
+beschreibt genau das hier beobachtete Symptom: geteilte Cloud-
+Ausgangs-IPs erschöpfen das freie Tageskontingent für fremde Nutzer, die
+dieselbe IP teilen — plausible Erklärung, da die geplanten Claude-Tasks
+auf geteilter Cloud-Infrastruktur laufen.
+
+`.github/workflows/ntfy_relay.yml` existiert weiterhin und ist
+funktionsfähig (letzter Lauf grün, 25.10.2026) — ein Relay über GitHub
+würde das Problem aber nicht lösen (der GitHub-Actions-Runner hat
+ebenfalls eine geteilte Cloud-IP) und bräuchte zusätzlich wieder
+GitHub-Repo-Zugriff für die Tasks, der am 31.10.2026 bewusst entfernt
+wurde (siehe §4 Punkt 15).
+
+**Entscheidung Easy (01.12.2026): so lassen — App-Push bleibt der
+Ersatzweg.** Ein bezahltes ntfy-Tier kommt nur in Betracht, falls der
+App-Push selbst ausfällt (bisher nicht beobachtet). Rückweg: jederzeit
+ein ntfy-Pro-Abo abschließen und das Topic auf Konto-Basis umstellen.
 ---
 
 ## 5. Hygiene-Backlog
@@ -1154,14 +1287,11 @@ Kleinarbeit ohne Dringlichkeit — jeweils ein eigener kleiner PR.
    `tests/unit/test_schutz_sperre.py::test_aenderung_an_pruefe_gewichtspaar_wird_erkannt`
    (eine abgeschwächte Summenprüfung wird jetzt als Berührung gemeldet;
    mit der alten Liste wäre das Ergebnis leer, also grün gewesen).
-4. **Absturzstelle in `run.py:process_market` bei leerem `new_ranking`**
-   (gefunden in der Design-Diagnose 01.11.2026): nach dem Monats-Loop
-   folgt `current = new_ranking; top = current["top"]` (`run.py:372–373`).
-   Heute unerreichbar (jeder Monat im Loop wird entweder geschrieben oder
-   der Lauf bricht laut ab). **Wird aber erreichbar**, sobald eine
-   Prüfung Monate still zurückhält (V3, §4 Punkt 16) — dann braucht es
-   einen Rückfall auf `latest_ranking` wie im Anzeige-Zweig. Geschützte
-   Zone (`process_market`), MANUAL; gehört in den V3-PR, nicht separat.
+4. ~~**Absturzstelle in `run.py:process_market` bei leerem `new_ranking`**~~
+   — **behoben im V2-PR (§4 Punkt 16, 01.12.2026, R5):** Rückfall auf
+   `latest_ranking` wie im Anzeige-Zweig, sobald alle fälligen Monate
+   zurückgehalten wurden. Belegt in `tests/unit/test_stichtag_pruefung.py`
+   (Testfall a: Rückfall ohne Absturz).
 5. **Node-20-Warnung durch `actions/upload-artifact@v4` und
    `actions/download-artifact@v4` in `vertrag.yml`** *(offen)* — belegt
    im Job-Log Run `41073466086` (Jobs `vertrag` und
@@ -1172,6 +1302,13 @@ Kleinarbeit ohne Dringlichkeit — jeweils ein eigener kleiner PR.
    Moskowitz als Warnungs-Grundlage** *(offen)* — beim nächsten Eingriff
    in `scoring.py` an Stand #92/#93 angleichen (Gesamtmarkt-Trend,
    Moskowitz/Ooi/Pedersen 2012). Datei geschützt → nicht separat.
+7. **DE-Tagesanzeige zeigte nach dem 01.12.-Handlauf (Lauf 117, 10:12
+   UTC) kurzzeitig Zwischenstände** ("Kurse vom 01.12." statt vom
+   erwarteten Vortag) *(beobachtet, kein Fehler)* — reine Anzeige
+   (`price_asof`/Top-5-Kurse des Anzeige-Zweigs), rührt keine Ranking-
+   oder Score-Daten an und hat sich beim nächsten Lauf von selbst
+   korrigiert. Kein Bau nötig, hier nur vermerkt, damit es nicht erneut
+   als Befund gemeldet wird.
 
 Erledigt und deshalb nicht mehr aufgeführt: Punkt „Testkontext auf
 default-deny umstellen" (#40, siehe §10), die Kosmetik-Punkte (tote
@@ -1187,18 +1324,17 @@ Backlog-Punkt mehr, sondern eine Daueraufgabe — sie steht in den Lessons.
 Ausdrücklich **keine** Zusage, nur die Liste der Dinge, die als Nächstes
 sinnvoll wären — in dieser Reihenfolge:
 
-0a. **Vormonats-Ränge als Halte-Hilfe (Lit-Check 22.11., Arnott/Li/
-    Linnainmaa) — inhaltlich abgeschlossen, Merge offen.** Neuer Block
+~~0a. **Vormonats-Ränge als Halte-Hilfe (Lit-Check 22.11., Arnott/Li/
+    Linnainmaa)**~~ — **gemergt (PR #95, `8bc932e`, 01.12.2026, nach dem
+    Stichtags-Handlauf), siehe §2/§10.** Neuer Block
     je Markt unter den Top-5-Karten: wo stehen die Top-5-Titel des
     Vormonats jetzt (Rang aus der vollständigen `rangliste`, sonst
     Sonderfall-Kaskade: ohne ausreichende Kurshistorie / nicht mehr in
     der aktuellen Indexliste / generisch nicht bewertet), plus
     Methodenwechsel-Hinweis bei geänderter Gewichtung. Reine Information,
-    keine Halte-/Verkaufsregel, keine neue Kennzahl. Gebaut als **PR
-    #95** — **MANUAL**, Easy mergt erst **nach** dem Stichtags-Handlauf
-    am 01.12.2026 und dessen Prüfung. Arnott/Li/Linnainmaa ist nur die
-    Lit-Check-Begründung für den Auftrag, bewusst **nicht** auf der
-    Methodik-Seite zitiert (kein Internetzugriff in dieser Sitzung, um
+    keine Halte-/Verkaufsregel, keine neue Kennzahl. Arnott/Li/Linnainmaa
+    ist nur die Lit-Check-Begründung für den Auftrag, bewusst **nicht**
+    auf der Methodik-Seite zitiert (kein Internetzugriff in dieser Sitzung, um
     die Quelle gegen das Original zu prüfen).
 0. **Methodenwechsel US (Score 100/0 ab Ranking 2026-11) — inhaltlich
    abgeschlossen, Merge von PR #85 offen.** PR 1 (Rechnung, Fahrplan) ist
@@ -1801,6 +1937,7 @@ hier, damit niemand sie erneut aufmacht.
 | **PR 2 (Methodik/Karten) tatsächlich gemergt** (Merge-Commit `022c8ff`) | #84 | siehe §2, §4 Punkt 8, §6 Punkt 0 |
 | **Wiedervorlage 15.12.2026 („PR 3 Evaluation: Methodenwechsel sichtbar, Gesamtrückblick getrennt nach Regel") — gebaut als PR #85**; der Merge liegt bei Easy, die neue §3-Zeile (31.12.2026) prüft danach den ersten echten Dezember-Lauf | #85 | siehe §2, §4 Punkt 8, §6 Punkt 0 |
 | **Lit-Check 52-Wochen-Hoch entschieden:** US 100/0 ab Ranking 2026-11, DE 50/50 | Easy, 01.11.; Rechnung: #83 | siehe §4 Punkt 8, §7.6 |
+| **01.12.2026 Handlauf November:** Lauf 117, Stichtag 30.11.2026 für US UND DE eingefroren. Gewichte wie geplant: US `1,0/0,0` (`us_2026-11.json`), DE `0,5/0,5` (`de_2026-11.json`). Erster echter Vormonats-Block (PR #95) live, inkl. Methodenwechsel-Zeile für die USA ("Regel seit November 2026: nur 12-1-Momentum (vorher 50/50)."). Kein R1/R2-Verzug beobachtet — beide Märkte froren direkt ein. | Lauf 117 | `data/rankings/us_2026-11.json`, `de_2026-11.json`, `docs/index.html` |
 
 ### Geschlossene Punkte aus §4 (Volltext, geschlossen 03.11.2026)
 
