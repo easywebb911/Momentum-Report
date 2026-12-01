@@ -273,7 +273,9 @@ volle Liste braucht: `git log --oneline --merges main`.
 | #91 | `6a9ea29`→`37a7986` | 14.11. | SESSION_HANDOVER.md: §4 Punkt 18 Lit-Check 14.11.2026 (Edge-Suche) — Residual-Momentum (Blitz/Huij/Martens) NICHT umstellen, Momentum und Dividende (Cannon/Lynch) NICHT bauen, beides Verdikt Easy | SELF |
 | #92 | `c1592cb`→`d722f1a` | 14.11. | **Trend-Ampel ehrlich:** Methodik-Karte und Ehrlichkeits-Hinweis sagen jetzt, dass die Ampel die Lage des Gesamtmarkts zeigt (Moskowitz/Ooi/Pedersen 2012) und kein Crash-Schutz für die Top-5 ist — Momentum-Crashes gingen überwiegend auf die Verlierer zurück (Daniel & Moskowitz 2016, Aussage korrigiert; neue Quelle Goyal/Jegadeesh/Subrahmanyam 2025). Rechnung/Schwelle/Farben/Ranking unverändert, nur `docs/methodik.html` ändert sich. Dazu §4 Punkt 18 um Funde 3–5 und Fazit der Edge-Suche ergänzt. Test `tests/unit/test_ampel_text.py`. Schutz-Sperre GRÜN | MANUAL |
 | #93 | `19d0e80`→`f2ec8cd` | 14.11. | **Folge zu #92 — Ampel-Banner ehrlich:** Warn-Banner der Startseite sagt jetzt „{Index} im Abwärtstrend (12 Monate unter Geldmarktzins …). Auch die Top-5 können mit dem Gesamtmarkt fallen. Reine Anzeige.“ statt „Momentum-Gefahrenlage … Momentum-Einbrüche“; Quellenkürzel Moskowitz/Ooi/Pedersen 2012. README und §4 Punkt 17 angeglichen. Festgeschriebener Wortlaut-Test bewusst angepasst. Startseite ohne Warnung byte-gleich; Rechnung/Schwelle/Farben/Ranking unverändert. Offen: Docstring in `scoring.py` (geschützt). Schutz-Sperre GRÜN | MANUAL |
-| #96 | `4665f6c` | 01.12. | **Stichtags-Prüfung V2 (Werktags-Wartezeit):** `ranking.zurueckhaltungsgrund()` (R1 Index-Lücke, R2 Titel-Lücke) in `run.py:process_market` direkt nach `resolve_asof()` — hält ein Monats-Ranking zurück, wählt aber nie selbst einen anderen Stichtag. R3 ab Werktag 3 ein neuer, eigener Push (`push_stichtag_zurueckgehalten`, bewusst nicht `push_run_failed`), aber erst nach beiden Märkten und ohne Abbruch. R5 schließt die Absturzstelle `run.py:372` (leeres `new_ranking`). Fünf neue Symbole in `GESCHUETZTE_SYMBOLE["ranking.py"]`. Tests `tests/unit/test_stichtag_pruefung.py` (reale Kalenderfälle DE 31.12./US Memorial Day/Karfreitag, R3/R5/R6 per Round-trip). Keine Ranking-Datei berührt. Schutz-Sperre ROT (erwartet, neue geschützte Symbole) | MANUAL |
+| #98 | `47b7127` | 01.12. | **Rückbau Wegwerf-Prüflauf 52W-Kursbasis** (Skript, Workflow, Test, Eintrag in der Workflow-Liste) — Stand wie vor #97; Ergebnis in §4 Punkt 20. Keine Daten berührt. Schutz-Sperre ROT (Workflow-Datei gelöscht) | MANUAL |
+| #97 | `9126678`→`b137ab0` | 01.12. | **Wegwerf-Prüflauf 52W-Kursbasis:** `tools/pruef_52w_kursbasis.py` + Workflow `pruef_52w_kursbasis.yml` (nur Hand-Start, `contents: read`, kein Commit/Push/ntfy) — rechnet die 52W-Nähe der eingefrorenen DE-Rankings Juli–November mit Close statt Adj Close nach, Kontrolle mit Adj Close vorab. Lauf 01.12. (Run `46757478991`): ein Titelwechsel in 5 Stichtagen, August-Kontrolle wegen Lauf-48-Intraday-Kurs nur bedingt, siehe §4 Punkt 20. Per Folge-PR zurückgebaut. Schutz-Sperre ROT (neue Workflow-Datei) | MANUAL |
+| #96 | `4665f6c`/`be67075`→`f000aa8` | 01.12. | **Stichtags-Prüfung V2 (Werktags-Wartezeit):** `ranking.zurueckhaltungsgrund()` (R1 Index-Lücke, R2 Titel-Lücke) in `run.py:process_market` direkt nach `resolve_asof()` — hält ein Monats-Ranking zurück, wählt aber nie selbst einen anderen Stichtag. R3 ab Werktag 3 ein neuer, eigener Push (`push_stichtag_zurueckgehalten`, bewusst nicht `push_run_failed`), aber erst nach beiden Märkten und ohne Abbruch. R5 schließt die Absturzstelle `run.py:372` (leeres `new_ranking`). Fünf neue Symbole in `GESCHUETZTE_SYMBOLE["ranking.py"]`. Tests `tests/unit/test_stichtag_pruefung.py` (reale Kalenderfälle DE 31.12./US Memorial Day/Karfreitag, R3/R5/R6 per Round-trip). Keine Ranking-Datei berührt. Schutz-Sperre ROT (erwartet, neue geschützte Symbole) | MANUAL |
 | #95 | `91ccc81`→`8bc932e` | 30.11. | **Top-5 des Vormonats — heute:** neuer Block je Markt unter den Top-5-Karten (Rang aus der vollständigen `rangliste`, Sonderfall-Kaskade ohne ausreichende Kurshistorie/nicht in der aktuellen Indexliste/generisch nicht bewertet, Methodenwechsel-Zeile). Injizierbarer `ranking_root` in `render_index`/`_market_section`, `run.py` unverändert. Keine neue Schwelle, keine neue Kennzahl. Lit-Check-Hintergrund Arnott/Li/Linnainmaa (2024), bewusst nicht als Quelle zitiert (nicht gegen das Original geprüft). Schutz-Sperre GRÜN | MANUAL |
 
 Bei PRs mit zwei Hashes ist der erste der Inhalts-Commit (der, den ein
@@ -1199,8 +1201,8 @@ mehreren möglichen Konventionen ist und der Zeitpunkt selbst einen Teil
 der Rendite mitbestimmen kann.
 
 **20. Lit-Check 29.11.2026 — 52-Wochen-Hoch: Kursbasis (Hou/Xue/Zhang
-2020, Anhang A.1.11) — Wirkung offen, Wegwerf-Prüflauf geplant NACH
-V2.** *(siehe §2/§6 — PR dieses Punkts folgt separat)*
+2020, Anhang A.1.11) — Wirkung gemessen (01.12.2026): klein. Entscheidung
+Easy offen.** *(Prüflauf PR #97, zurückgebaut in PR #98, siehe §2)*
 
 Befund (am Original geprüft im Sparring-Chat 29.11.2026): Hou/Xue/Zhang
 2020, Anhang A.1.11 definiert `high_52w` über den **split-adjusted**
@@ -1234,6 +1236,44 @@ Gewichten (DE bliebe 50/50) wäre dort **unsichtbar**. Eine Korrektur
 bräuchte deshalb zusätzlich eine eigene, sichtbare Methodenmarke (noch
 nicht entworfen), sonst verschwimmt ein echter Rechenwegwechsel mit
 einem reinen Gewichtswechsel.
+
+*Ergebnis Wegwerf-Prüflauf 01.12.2026* (Workflow `pruef_52w_kursbasis.yml`
+aus PR #97, Actions-Run `46757478991`, grün; Skript und Workflow danach
+per Rückbau-PR #98 entfernt). Alle 87 Titel der fünf DE-Ranglisten von Yahoo
+geliefert (alle noch im heutigen Universum, kein Survivorship-Fall), keine
+Close-Lücke im 52-Wochen-Fenster → **kein Mini-Stopp**.
+- **Kontrolle (Adj Close reproduziert die gespeicherte 52W-Nähe):** ja für
+  Juli, September, Oktober, November (0 Abweichungen). **Nein für
+  August** (82 von 84 Titeln weichen ab, gespeichert fast immer höher).
+  Erklärung, nicht neu: das August-Ranking DE wurde in Lauf 48
+  (31.08.2026, 08:46 UTC) mit einem **untertägigen** Kurs eingefroren
+  (Anlass für PR #53, siehe §2) — Yahoo liefert heute den Schlusskurs.
+  August ist damit nur bedingt vergleichbar.
+- **Wirkung Close statt Adj Close auf die DE-Top-5:**
+
+  | Stichtag | Top-5 alt | Top-5 neu | andere Titel | Plätze verschoben |
+  |---|---|---|---|---|
+  | 31.07. | DHL, DWS, ALV, TKA, SIE | DHL, DWS, TKA, ALV, SIE | 0 | 2 (ALV/TKA getauscht) |
+  | 31.08. (bedingt) | DWS, TKA, ALV, DHL, RWE | unverändert | 0 | 0 |
+  | 30.09. | RWE, DHL, EVK, TKA, JEN | DHL, RWE, TKA, EVK, **S92** | **1** (JEN raus, S92 rein) | 5 |
+  | 30.10. | DHL, EVK, BAYN, DB1, DHER | unverändert | 0 | 0 |
+  | 30.11. | DHER, MRK, DB1, DHL, BAYN | unverändert | 0 | 0 |
+
+  Zusammen: in 5 Stichtagen **ein einziger Titelwechsel** (September),
+  sonst nur Reihenfolge innerhalb der Top-5 (Juli, September). Größte
+  Rangverschiebungen außerhalb der Top-5 bis 8 Plätze (z. B. DBK 14→22 im
+  Juli, S92 18→10 im August).
+- **Zusammenhang mit Dividendenrendite: aus diesem Lauf nicht ablesbar.**
+  Die ausgegebene „Dividenden-Spur" (Abstand Adj Close/Close am Stichtag)
+  war überall 0,0 % — sie misst nur Dividenden NACH dem Stichtag, die
+  meisten DE-Ausschüttungen liegen aber April–Juni, also IM 52-Wochen-
+  Fenster davor. Schwäche der Messgröße, kein Befund.
+- Nebenbefund: 101 Kurszeilen ohne Adj Close UND ohne Close verworfen
+  (die jüngsten davon im Oktober 2025) — fehlen in beiden Reihen gleich,
+  also keine Verzerrung des Vergleichs.
+
+Offen für Easy: korrigieren (MANUAL, `scoring.py`/`build_ranking`,
+eigene Methodenmarke nötig, siehe oben) oder so lassen.
 
 **21. ntfy.sh HTTP 429 — wiederholt (18.11., 29.11., 30.11., 01.12.2026)
 — Ursache geklärt, Entscheidung Easy: so lassen.** *(entschieden,
