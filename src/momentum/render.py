@@ -1692,9 +1692,13 @@ Nachbilden dieser Arbeit.</p>
 beim 12-1-Momentum. Zwingend ist das nicht: ein 52-Wochen-Hoch ist für sich
 genommen ein reiner Preis-Anker, kein Rendite-Konzept. Es ist eine bewusste
 Konsistenz-Entscheidung: beide Bausteine sollen auf derselben,
-Total-Return-kompatiblen Kursreihe rechnen. Sonst würde ein Aktiensplit
-diese Zutat verzerren, während das bereits bereinigte 12-1-Momentum davon
-unberührt bliebe.</p>""",
+Total-Return-kompatiblen Kursreihe rechnen.</p>
+<p><strong>Abweichung von den Studien:</strong> Hier wird mit dividendenbereinigten
+Kursen gerechnet; die zugrunde liegenden Studien (George &amp; Hwang 2004;
+Hou, Xue &amp; Zhang 2020) nutzen nur splitbereinigte Kurse. Ein Prüflauf
+über die Stichtage 2026 von Juli bis November ergab: 1 von 25 deutschen Top-5-Plätzen wäre mit
+einem anderen Titel besetzt gewesen; die Reihenfolge innerhalb der Top-5
+hätte sich öfter verschoben.</p>""",
         ),
         _method_card(
             "So entsteht der Score von 0 bis 100",
@@ -1789,7 +1793,10 @@ Deshalb kann ein Lauf mitten im Monat die Rangfolge technisch gar nicht
 verändern.</p>
 <p>Fällt der letzte Werktag auf einen Feiertag, ist der Stichtag der letzte
 Tag mit Handel; das angezeigte Datum sagt immer, welcher Tag es wirklich
-war.</p>""",
+war.</p>
+<p>Der feste Monats-Stichtag ist selbst eine Zufallsquelle: Ein anderer
+Umschichtungstag hätte teils andere Titel ergeben. Wer Käufe auf mehrere
+Termine verteilt, verringert diesen Zufall.</p>""",
         ),
         "<h2>Vormonats-Ränge als Halte-Hilfe</h2>",
         _method_card(
