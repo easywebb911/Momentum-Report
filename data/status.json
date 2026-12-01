@@ -1,38 +1,64 @@
 {
-  "lauf_datum": "2026-11-28",
+  "lauf_datum": "2026-12-01",
   "maerkte": [
     {
       "daten": {
-        "angefragt": 5,
+        "angefragt": 503,
         "fehlgeschlagene_bloecke": [],
-        "geliefert": 5,
+        "geliefert": 503,
         "ticker_ohne_daten": [],
-        "verworfen_je_tag_juengste": {},
-        "zeilen_gesamt": 45,
+        "verworfen_je_tag_juengste": {
+          "2026-11-25": 7,
+          "2026-11-27": 7,
+          "2026-11-30": 7
+        },
+        "zeilen_gesamt": 158948,
         "zeilen_verworfen_mit_rohkurs": 0,
-        "zeilen_verworfen_nicht_endlich": 0,
-        "zeilen_verworfen_ohne_rohkurs": 0
+        "zeilen_verworfen_nicht_endlich": 2322,
+        "zeilen_verworfen_ohne_rohkurs": 2322
       },
-      "faellige_monate_offen": [],
-      "kurse_vom": "2026-11-27",
+      "faellige_monate_offen": [
+        "2026-11"
+      ],
+      "kurse_vom": "2026-11-30",
+      "kursvergleich": {
+        "abweichler": [],
+        "fonds": "SXR8",
+        "grund": "",
+        "split_erkannt": [],
+        "stichtag": "2026-11-27",
+        "verdikt": "ok",
+        "verglichen": 490
+      },
       "markt": "us"
     },
     {
       "daten": {
-        "angefragt": 5,
+        "angefragt": 102,
         "fehlgeschlagene_bloecke": [],
-        "geliefert": 5,
+        "geliefert": 102,
         "ticker_ohne_daten": [],
         "verworfen_je_tag_juengste": {
-          "2026-11-27": 5
+          "2026-01-26": 1,
+          "2026-01-27": 1,
+          "2026-01-28": 1
         },
-        "zeilen_gesamt": 50,
+        "zeilen_gesamt": 32742,
         "zeilen_verworfen_mit_rohkurs": 0,
-        "zeilen_verworfen_nicht_endlich": 5,
-        "zeilen_verworfen_ohne_rohkurs": 5
+        "zeilen_verworfen_nicht_endlich": 158,
+        "zeilen_verworfen_ohne_rohkurs": 158
       },
-      "faellige_monate_offen": [],
-      "kurse_vom": "2026-11-26",
+      "faellige_monate_offen": [
+        "2026-11"
+      ],
+      "kurse_vom": "2026-12-01",
+      "kursvergleich": {
+        "abweichler": [],
+        "grund": "",
+        "stichtag": "2026-11-27",
+        "verdikt": "ok",
+        "verglichen": 100
+      },
       "markt": "de"
     }
   ]

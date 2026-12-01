@@ -1,0 +1,59 @@
+{
+  "ausgewerteter_monat": "2026-10",
+  "end_stichtag": "2026-11-30",
+  "index_vergleich": {
+    "differenz": -0.05528956,
+    "end": 16500.5293,
+    "index_name": "S&P 500",
+    "index_ticker": "^SP500TR",
+    "start": 17011.1406,
+    "top5_veraenderung": -0.08530585,
+    "veraenderung": -0.03001629
+  },
+  "markt": "us",
+  "neutral_schwelle": 0.02,
+  "schema": 2,
+  "start_stichtag": "2026-10-30",
+  "titel": [
+    {
+      "klasse": "negativ",
+      "kurs_end": 289.83,
+      "kurs_start": 314.99,
+      "name": "Targa Resources",
+      "ticker": "TRGP",
+      "veraenderung": -0.07987559
+    },
+    {
+      "klasse": "negativ",
+      "kurs_end": 46.77,
+      "kurs_start": 52.82,
+      "name": "APA Corporation",
+      "ticker": "APA",
+      "veraenderung": -0.11453994
+    },
+    {
+      "klasse": "negativ",
+      "kurs_end": 161.5,
+      "kurs_start": 187.25,
+      "name": "ExxonMobil",
+      "ticker": "XOM",
+      "veraenderung": -0.13751669
+    },
+    {
+      "klasse": "positiv",
+      "kurs_end": 20.24,
+      "kurs_start": 19.04,
+      "name": "Viatris",
+      "ticker": "VTRS",
+      "veraenderung": 0.0630252
+    },
+    {
+      "klasse": "negativ",
+      "kurs_end": 43.93,
+      "kurs_start": 52.15,
+      "name": "Devon Energy",
+      "ticker": "DVN",
+      "veraenderung": -0.15762224
+    }
+  ]
+}
