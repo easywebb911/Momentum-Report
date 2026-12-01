@@ -828,3 +828,34 @@ def push_split_verdacht(eintraege: list[tuple[str, str]], **kwargs) -> bool:
         tags="warning",
         **kwargs,
     )
+
+
+def push_stichtag_zurueckgehalten(markt_name: str, grund: str, **kwargs) -> bool:
+    """Push (17): R3 der Stichtags-Pruefung V2 (ranking.zurueckhaltungsgrund,
+    SESSION_HANDOVER.md §4 Punkt 16) -- ein Monat ist am dritten Werktag
+    nach seinem Kalender-Monatsende immer noch zurueckgehalten (Index- oder
+    Titel-Luecke, laenger als jeder bekannte Yahoo-Verzug je gedauert hat).
+
+    BEWUSST NICHT push_run_failed: dessen fester Text ("Es wurde bewusst
+    nichts veroeffentlicht") waere hier FALSCH -- der andere Markt kann im
+    selben Lauf ganz normal eingefroren worden sein, und genau das soll
+    dieser Push nicht verschleiern (siehe Mini-Stopp-Erwaegung im PR-Text:
+    der bestehende Fehler-Push passt wortlich nicht, nur Prioritaet/Tag
+    werden von ihm uebernommen). Mit Sirene wie push_run_failed/
+    push_lauf_ueberfaellig: eine seit drei Werktagen offene Luecke ist kein
+    stiller Fall mehr.
+    """
+    return push(
+        "Momentum-Report: Stichtag zurueckgehalten",
+        (
+            f"{markt_name}: der Monats-Stichtag ist seit mindestens drei "
+            "Werktagen nach Monatsende weiterhin zurueckgehalten -- laenger "
+            "als jeder bisher beobachtete Verzug.\n\n"
+            f"{grund}\n\n"
+            "Ein anderer Markt im selben Lauf ist davon unberuehrt und "
+            "normal weitergelaufen."
+        ),
+        priority="high",
+        tags="rotating_light",
+        **kwargs,
+    )

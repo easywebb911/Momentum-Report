@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import datetime as _dt
 import json
+from collections.abc import Iterable
 from pathlib import Path
 
 from .config import (
@@ -106,6 +107,112 @@ def resolve_asof(index_series: dict[Date, float], year: int, month: int, today: 
             f"Kein Indexkurs im Monat {year}-{month:02d} -- Stichtag nicht bestimmbar."
         )
     return max(days)
+
+
+def _letzter_kalender_werktag_des_monats(year: int, month: int) -> Date:
+    """Letzter Werktag (Mo-Fr) DIESES Kalendermonats -- reine
+    Kalenderarithmetik, bewusst OHNE Feiertagsliste (derselbe Grundsatz wie
+    bei resolve_asof: der Index selbst ist der Handelskalender). Dient nur
+    als VERGLEICHSWERT fuer zurueckhaltungsgrund() unten, nie als eigener
+    Stichtag-Kandidat."""
+    if month == 12:
+        first_next = Date(year + 1, 1, 1)
+    else:
+        first_next = Date(year, month + 1, 1)
+    tag = first_next - _dt.timedelta(days=1)
+    while tag.weekday() >= 5:
+        tag -= _dt.timedelta(days=1)
+    return tag
+
+
+def _werktage_seit(tag: Date, bis: Date) -> int:
+    """Anzahl Werktage (Mo-Fr) streng NACH `tag`, bis einschliesslich `bis`.
+
+    Reine Zaehlschleife, hoechstens ein paar Dutzend Tage (der Abstand
+    zwischen einem Monatsende und dem naechsten Lauf) -- Performance ist
+    hier nie das Thema."""
+    anzahl = 0
+    probe = tag + _dt.timedelta(days=1)
+    while probe <= bis:
+        if probe.weekday() < 5:
+            anzahl += 1
+        probe += _dt.timedelta(days=1)
+    return anzahl
+
+
+# Ab wie vielen Werktagen nach dem Monats-Stichtag ein zurueckgehaltener
+# Monat als "Feiertag, keine Luecke" gilt (R1) bzw. als lauter Alarm gemeldet
+# wird (R3). Getrennt benannt, auch wenn beide Zahlen zufaellig gleich
+# anfangen koennten -- es sind zwei verschiedene Entscheidungen.
+WERKTAGE_BIS_FEIERTAG_ANGENOMMEN = 2
+WERKTAGE_BIS_ALARM = 3
+
+
+def zurueckhaltungsgrund(
+    universe_tickers: Iterable[str],
+    bundle: PriceBundle,
+    asof: Date,
+    year: int,
+    month: int,
+    today: Date,
+) -> str | None:
+    """V2 der Stichtags-Pruefung (Entwurf SESSION_HANDOVER.md §4 Punkt 16,
+    Diagnose 01.11.2026, Entscheidung Easy 05.11.2026): haelt einen von
+    resolve_asof gefundenen Stichtag-KANDIDATEN zurueck, wenn er noch keine
+    verlaessliche Grundlage hat -- ohne selbst je einen anderen Stichtag zu
+    waehlen oder ein Einfrieren auszuloesen. `None` heisst: kein Grund,
+    `asof` gilt.
+
+    R1, Index-Luecke: Liegt der letzte KALENDER-Werktag (Mo-Fr) dieses
+    Monats NACH `asof`, ist die Indexreihe selbst noch unvollstaendig --
+    entweder der naechtliche Yahoo-Verzug (der juengste Handelstag fehlt
+    noch) oder ein echter Boersen-Feiertag. Beides sieht in der Indexreihe
+    GLEICH aus; unterschieden wird nur durch VERGANGENE ZEIT, nicht durch
+    eine Feiertagsliste: unter WERKTAGE_BIS_FEIERTAG_ANGENOMMEN Werktage
+    seit diesem Kalendertag -> zurueckhalten (koennte noch Verzug sein); ab
+    der Schwelle -> `asof` (der naechste vorhandene Indextag) gilt als
+    Feiertag, R1 haelt nicht mehr zurueck.
+
+    R2, Titel-Luecke: Hat am (durch R1 bereits akzeptierten) `asof` weniger
+    als die Haelfte der Titel, die ueberhaupt Kurse liefern ("delivered",
+    identisch zu build_ranking()s eigener Definition), tatsaechlich einen
+    Kurs genau an diesem Tag -> zurueckhalten. Beleg fuer die 50-%-Schwelle
+    (Sparring-Diagnose 29.11.2026, aus echten Lauf-Logs gegengeprueft):
+    die beiden bekannten Verzugs-Faelle (Lauf 94 US, Lauf 95 DE,
+    31.10.2026, Actions-Runs 41153318736/41183266440) zeigten je 0 von N
+    liquiden Titeln mit Kurs am Kandidaten-Stichtag (Yahoo liefert den
+    juengsten Handelstag fuer ALLE Titel gleichzeitig verspaetet, nicht
+    titelweise) -- ein NORMALER Stichtag dagegen hatte seither nie mehr als
+    eine Handvoll fehlende Titel auf hunderte (z. B. Lauf 96, 31.10.2026
+    nachgeholt: 496 von 503 US-Titeln, 81 von 81 DE-Titeln bewertet). Die
+    50-%-Schwelle trennt diese beiden bekannten Faelle also mit sehr
+    grossem Abstand (0 % gegen praktisch 100 %) -- eine echte TEILLUECKE
+    (z. B. 30 % oder 70 % fehlend) ist dagegen in keinem bisherigen Lauf
+    beobachtet worden und damit durch keinen echten Fall ueberprueft; die
+    50 % sind an dieser Stelle eine grosszuegige, aber nicht aus einem
+    Grenzfall belegte Wahl. Einzelne fehlende Titel bleiben wie bisher
+    (fallen einzeln raus, siehe build_ranking()s ohne_stichtagskurs).
+    """
+    letzter_werktag = _letzter_kalender_werktag_des_monats(year, month)
+    if letzter_werktag > asof:
+        vergangen = _werktage_seit(letzter_werktag, today)
+        if vergangen < WERKTAGE_BIS_FEIERTAG_ANGENOMMEN:
+            return (
+                f"Index-Luecke (R1): letzter Kalender-Werktag {letzter_werktag} "
+                f"liegt nach dem Index-Stichtag {asof}, erst {vergangen} von "
+                f"{WERKTAGE_BIS_FEIERTAG_ANGENOMMEN} Werktagen seither vergangen."
+            )
+        # Ab hier: R1 haelt nicht mehr zurueck -- `asof` gilt als Feiertag.
+
+    delivered = [t for t in universe_tickers if t in bundle.adjusted]
+    mit_stichtagskurs = sum(1 for t in delivered if asof in bundle.adjusted[t])
+    if delivered and mit_stichtagskurs < len(delivered) / 2:
+        return (
+            f"Titel-Luecke (R2): nur {mit_stichtagskurs} von {len(delivered)} "
+            f"Titeln mit Kursen haben am Stichtag {asof} einen bereinigten "
+            f"Kurs (unter der Haelfte)."
+        )
+    return None
 
 
 def _juengster_werktag(tag: Date) -> Date:
