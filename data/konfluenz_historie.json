@@ -141,6 +141,18 @@
       "markt": "us",
       "markt_name": "USA",
       "quelle": "automatisch"
+    },
+    {
+      "ticker": "DB1.DE",
+      "name": "Deutsche Börse AG",
+      "momentum_rang": 3,
+      "momentum_score": 89.873418,
+      "momentum_stichtag": "2026-11-30",
+      "elliott_score": 82.56,
+      "elliott_close": 318.0,
+      "markt": "de",
+      "markt_name": "Deutschland",
+      "quelle": "automatisch"
     }
   ]
 }
