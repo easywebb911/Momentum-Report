@@ -273,7 +273,7 @@ volle Liste braucht: `git log --oneline --merges main`.
 | #91 | `6a9ea29`→`37a7986` | 14.11. | SESSION_HANDOVER.md: §4 Punkt 18 Lit-Check 14.11.2026 (Edge-Suche) — Residual-Momentum (Blitz/Huij/Martens) NICHT umstellen, Momentum und Dividende (Cannon/Lynch) NICHT bauen, beides Verdikt Easy | SELF |
 | #92 | `c1592cb`→`d722f1a` | 14.11. | **Trend-Ampel ehrlich:** Methodik-Karte und Ehrlichkeits-Hinweis sagen jetzt, dass die Ampel die Lage des Gesamtmarkts zeigt (Moskowitz/Ooi/Pedersen 2012) und kein Crash-Schutz für die Top-5 ist — Momentum-Crashes gingen überwiegend auf die Verlierer zurück (Daniel & Moskowitz 2016, Aussage korrigiert; neue Quelle Goyal/Jegadeesh/Subrahmanyam 2025). Rechnung/Schwelle/Farben/Ranking unverändert, nur `docs/methodik.html` ändert sich. Dazu §4 Punkt 18 um Funde 3–5 und Fazit der Edge-Suche ergänzt. Test `tests/unit/test_ampel_text.py`. Schutz-Sperre GRÜN | MANUAL |
 | #93 | `19d0e80`→`f2ec8cd` | 14.11. | **Folge zu #92 — Ampel-Banner ehrlich:** Warn-Banner der Startseite sagt jetzt „{Index} im Abwärtstrend (12 Monate unter Geldmarktzins …). Auch die Top-5 können mit dem Gesamtmarkt fallen. Reine Anzeige.“ statt „Momentum-Gefahrenlage … Momentum-Einbrüche“; Quellenkürzel Moskowitz/Ooi/Pedersen 2012. README und §4 Punkt 17 angeglichen. Festgeschriebener Wortlaut-Test bewusst angepasst. Startseite ohne Warnung byte-gleich; Rechnung/Schwelle/Farben/Ranking unverändert. Offen: Docstring in `scoring.py` (geschützt). Schutz-Sperre GRÜN | MANUAL |
-| #99 | `862b1d7` | 01.12. | **Methodik ehrlich:** zwei Sätze, keine Rechenänderung — 52W-Kursbasis (Tool dividendenbereinigt, Studien nur splitbereinigt, Prüflauf: 1 von 25 DE-Top-5-Plätzen mit anderem Titel) und Stichtag als Zufallsquelle (ohne Quelle). Irreführenden Split-Zusatz entfernt, dessen Test angepasst. Nur `docs/methodik.html` ändert sich; Rankings und andere Seiten byte-gleich. Schutz-Sperre GRÜN erwartet | MANUAL |
+| #99 | `862b1d7` | 01.12. | **Methodik ehrlich:** zwei Sätze, keine Rechenänderung — 52W-Kursbasis (Tool dividendenbereinigt, Hou/Xue/Zhang nur splitbereinigt; George & Hwang nach Prüfung am Original 02.12. nicht genannt, Prüflauf: 1 von 25 DE-Top-5-Plätzen mit anderem Titel) und Stichtag als Zufallsquelle (ohne Quelle). Irreführenden Split-Zusatz entfernt, dessen Test angepasst. Nur `docs/methodik.html` ändert sich; Rankings und andere Seiten byte-gleich. Schutz-Sperre GRÜN erwartet | MANUAL |
 | #98 | `47b7127` | 01.12. | **Rückbau Wegwerf-Prüflauf 52W-Kursbasis** (Skript, Workflow, Test, Eintrag in der Workflow-Liste) — Stand wie vor #97; Ergebnis in §4 Punkt 20. Keine Daten berührt. Schutz-Sperre ROT (Workflow-Datei gelöscht) | MANUAL |
 | #97 | `9126678`→`b137ab0` | 01.12. | **Wegwerf-Prüflauf 52W-Kursbasis:** `tools/pruef_52w_kursbasis.py` + Workflow `pruef_52w_kursbasis.yml` (nur Hand-Start, `contents: read`, kein Commit/Push/ntfy) — rechnet die 52W-Nähe der eingefrorenen DE-Rankings Juli–November mit Close statt Adj Close nach, Kontrolle mit Adj Close vorab. Lauf 01.12. (Run `46757478991`): ein Titelwechsel in 5 Stichtagen, August-Kontrolle wegen Lauf-48-Intraday-Kurs nur bedingt, siehe §4 Punkt 20. Per Folge-PR zurückgebaut. Schutz-Sperre ROT (neue Workflow-Datei) | MANUAL |
 | #96 | `4665f6c`/`be67075`→`f000aa8` | 01.12. | **Stichtags-Prüfung V2 (Werktags-Wartezeit):** `ranking.zurueckhaltungsgrund()` (R1 Index-Lücke, R2 Titel-Lücke) in `run.py:process_market` direkt nach `resolve_asof()` — hält ein Monats-Ranking zurück, wählt aber nie selbst einen anderen Stichtag. R3 ab Werktag 3 ein neuer, eigener Push (`push_stichtag_zurueckgehalten`, bewusst nicht `push_run_failed`), aber erst nach beiden Märkten und ohne Abbruch. R5 schließt die Absturzstelle `run.py:372` (leeres `new_ranking`). Fünf neue Symbole in `GESCHUETZTE_SYMBOLE["ranking.py"]`. Tests `tests/unit/test_stichtag_pruefung.py` (reale Kalenderfälle DE 31.12./US Memorial Day/Karfreitag, R3/R5/R6 per Round-trip). Keine Ranking-Datei berührt. Schutz-Sperre ROT (erwartet, neue geschützte Symbole) | MANUAL |
@@ -1283,13 +1283,15 @@ Close-Lücke im 52-Wochen-Fenster → **kein Mini-Stopp**.
 Änderung an `scoring.py`/`build_ranking`, keine Methodenmarke nötig).
 Stattdessen ein **Ehrlichkeitssatz** auf der Methodik-Seite (PR #99, Karte
 „2. Nähe zum 52-Wochen-Hoch"): Tool rechnet dividendenbereinigt, die
-Studien (George & Hwang 2004; Hou, Xue & Zhang 2020) nur splitbereinigt;
+Nachrechnung von Hou, Xue & Zhang (2020) nur splitbereinigt;
 Prüflauf Juli–November 2026: 1 von 25 DE-Top-5-Plätzen mit anderem Titel.
 Im selben PR entfernt: der irreführende Zusatz „Sonst würde ein Aktiensplit
 diese Zutat verzerren" (auch splitbereinigte Kurse schützen davor).
-*Ungeprüft:* die Kursbasis bei **George & Hwang (2004)** — in der
-Bau-Sitzung nicht am Original prüfbar (Autoren-Host gesperrt), nur
-Hou/Xue/Zhang am Original geprüft (Sparring-Chat 29.11.). Offen gemeldet
+**George & Hwang (2004) bewusst nicht im Satz** (Nachtrag 02.12.2026):
+das Original (*Journal of Finance* 59, 2004) nennt nur „price"/„highest
+price" ohne Angabe zur Bereinigung — am Original-PDF geprüft im
+Sparring-Chat 02.12.2026. Genannt wird deshalb nur Hou/Xue/Zhang (am
+Original geprüft, Sparring-Chat 29.11.). Offen gemeldet
 (nur Docstring, Datei geschützt): `scoring.py:85–86` nennt für
 `high_52w_ratio` weiter „total_return (bereinigte Kurse)" als Beleg.
 

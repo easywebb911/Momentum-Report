@@ -393,8 +393,11 @@ def test_methodik_nennt_52w_kursbasis_und_stichtag_zufall():
     Zufallsquelle. Geprueft im Renderer UND in der ausgelieferten Datei."""
     for html in (render_methodik(), Path("docs/methodik.html").read_text(encoding="utf-8")):
         assert "Hier wird mit dividendenbereinigten\nKursen gerechnet" in html
-        assert "nutzen nur splitbereinigte Kurse" in html
-        assert "George &amp; Hwang 2004;\nHou, Xue &amp; Zhang 2020" in html
+        assert "Hou, Xue &amp; Zhang (2020) nutzt\nnur splitbereinigte Kurse" in html
+        # George & Hwang (2004) bewusst NICHT im Kursbasis-Satz: das Original
+        # nennt nur "price"/"highest price" ohne Angabe zur Bereinigung
+        # (Sparring-Chat 02.12.2026, am Original-PDF geprueft).
+        assert "George &amp; Hwang 2004;" not in html
         assert "1 von 25 deutschen Top-5-Plätzen" in html
         assert "Der feste Monats-Stichtag ist selbst eine Zufallsquelle" in html
         assert "Wer Käufe auf mehrere\nTermine verteilt, verringert diesen Zufall." in html

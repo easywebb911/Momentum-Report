@@ -1694,8 +1694,8 @@ genommen ein reiner Preis-Anker, kein Rendite-Konzept. Es ist eine bewusste
 Konsistenz-Entscheidung: beide Bausteine sollen auf derselben,
 Total-Return-kompatiblen Kursreihe rechnen.</p>
 <p><strong>Abweichung von den Studien:</strong> Hier wird mit dividendenbereinigten
-Kursen gerechnet; die zugrunde liegenden Studien (George &amp; Hwang 2004;
-Hou, Xue &amp; Zhang 2020) nutzen nur splitbereinigte Kurse. Ein Prüflauf
+Kursen gerechnet; die Nachrechnung von Hou, Xue &amp; Zhang (2020) nutzt
+nur splitbereinigte Kurse. Ein Prüflauf
 über die Stichtage 2026 von Juli bis November ergab: 1 von 25 deutschen Top-5-Plätzen wäre mit
 einem anderen Titel besetzt gewesen; die Reihenfolge innerhalb der Top-5
 hätte sich öfter verschoben.</p>""",
