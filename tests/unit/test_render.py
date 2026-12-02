@@ -379,7 +379,30 @@ def test_52_wochen_hoch_karte_begruendet_bereinigte_kurse():
     assert "reiner Preis-Anker, kein Rendite-Konzept" in html
     assert "Konsistenz-Entscheidung" in html
     assert "Total-Return-kompatiblen Kursreihe" in html
-    assert "würde ein Aktiensplit" in html
+    # Der fruehere Zusatz "Sonst wuerde ein Aktiensplit diese Zutat
+    # verzerren" ist bewusst entfernt: auch nur splitbereinigte Kurse (wie
+    # in den Studien) schuetzen vor Split-Verzerrung -- er begruendete die
+    # Dividendenbereinigung also nicht (Methodik-Ehrlichkeit 01.12.2026).
+    assert "würde ein Aktiensplit" not in html
+
+
+def test_methodik_nennt_52w_kursbasis_und_stichtag_zufall():
+    """Zwei Ehrlichkeitssaetze (Entscheidung Easy 01.12.2026, siehe
+    SESSION_HANDOVER.md §4 Punkt 19/20): Kursbasis 52W weicht von den
+    Studien ab, Pruefergebnis genannt; fester Stichtag ist eine
+    Zufallsquelle. Geprueft im Renderer UND in der ausgelieferten Datei."""
+    for html in (render_methodik(), Path("docs/methodik.html").read_text(encoding="utf-8")):
+        assert "Hier wird mit dividendenbereinigten\nKursen gerechnet" in html
+        assert "Hou, Xue &amp; Zhang (2020) nutzt\nnur splitbereinigte Kurse" in html
+        # George & Hwang (2004) bewusst NICHT im Kursbasis-Satz: das Original
+        # nennt nur "price"/"highest price" ohne Angabe zur Bereinigung
+        # (Sparring-Chat 02.12.2026, am Original-PDF geprueft).
+        assert "George &amp; Hwang 2004;" not in html
+        assert "1 von 25 deutschen Top-5-Plätzen" in html
+        assert "Der feste Monats-Stichtag ist selbst eine Zufallsquelle" in html
+        assert "Wer Käufe auf mehrere\nTermine verteilt, verringert diesen Zufall." in html
+        # Bewusst ohne Quellenangabe (Arbeitspapier nicht am Original geprueft).
+        assert "Zarattini" not in html
 
 
 def test_nirgends_steht_noch_ein_70_30():
