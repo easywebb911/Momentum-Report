@@ -1,5 +1,5 @@
 {
-  "lauf_datum": "2026-12-02",
+  "lauf_datum": "2026-12-03",
   "maerkte": [
     {
       "daten": {
@@ -14,7 +14,7 @@
         "zeilen_verworfen_ohne_rohkurs": 0
       },
       "faellige_monate_offen": [],
-      "kurse_vom": "2026-12-02",
+      "kurse_vom": "2026-12-03",
       "markt": "us"
     },
     {
@@ -30,7 +30,7 @@
         "zeilen_verworfen_ohne_rohkurs": 0
       },
       "faellige_monate_offen": [],
-      "kurse_vom": "2026-12-02",
+      "kurse_vom": "2026-12-03",
       "markt": "de"
     }
   ]
