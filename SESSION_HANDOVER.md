@@ -273,6 +273,7 @@ volle Liste braucht: `git log --oneline --merges main`.
 | #91 | `6a9ea29`→`37a7986` | 14.11. | SESSION_HANDOVER.md: §4 Punkt 18 Lit-Check 14.11.2026 (Edge-Suche) — Residual-Momentum (Blitz/Huij/Martens) NICHT umstellen, Momentum und Dividende (Cannon/Lynch) NICHT bauen, beides Verdikt Easy | SELF |
 | #92 | `c1592cb`→`d722f1a` | 14.11. | **Trend-Ampel ehrlich:** Methodik-Karte und Ehrlichkeits-Hinweis sagen jetzt, dass die Ampel die Lage des Gesamtmarkts zeigt (Moskowitz/Ooi/Pedersen 2012) und kein Crash-Schutz für die Top-5 ist — Momentum-Crashes gingen überwiegend auf die Verlierer zurück (Daniel & Moskowitz 2016, Aussage korrigiert; neue Quelle Goyal/Jegadeesh/Subrahmanyam 2025). Rechnung/Schwelle/Farben/Ranking unverändert, nur `docs/methodik.html` ändert sich. Dazu §4 Punkt 18 um Funde 3–5 und Fazit der Edge-Suche ergänzt. Test `tests/unit/test_ampel_text.py`. Schutz-Sperre GRÜN | MANUAL |
 | #93 | `19d0e80`→`f2ec8cd` | 14.11. | **Folge zu #92 — Ampel-Banner ehrlich:** Warn-Banner der Startseite sagt jetzt „{Index} im Abwärtstrend (12 Monate unter Geldmarktzins …). Auch die Top-5 können mit dem Gesamtmarkt fallen. Reine Anzeige.“ statt „Momentum-Gefahrenlage … Momentum-Einbrüche“; Quellenkürzel Moskowitz/Ooi/Pedersen 2012. README und §4 Punkt 17 angeglichen. Festgeschriebener Wortlaut-Test bewusst angepasst. Startseite ohne Warnung byte-gleich; Rechnung/Schwelle/Farben/Ranking unverändert. Offen: Docstring in `scoring.py` (geschützt). Schutz-Sperre GRÜN | MANUAL |
+| #100 | `667ffe4` | 13.12. | **Methodik: Halte-Puffer ehrlich benannt** — ein Satz auf der Karte „Was aus dem Vormonat wurde": strengere Kauf- als Halte-Bedingung senkt laut Novy-Marx & Velikov (2016) Kosten; gemessen Long-Short an US-Aktien, nicht an einer Top-5-Auswahl; Tool gibt weiterhin keine Halteregel vor. Keine Zahl/Schwelle auf der Seite. Neue Quelle `holding_buffer` mit Prüfvermerk. Nur `docs/methodik.html` ändert sich. Schutz-Sperre GRÜN erwartet | MANUAL |
 | #99 | `862b1d7` | 01.12. | **Methodik ehrlich:** zwei Sätze, keine Rechenänderung — 52W-Kursbasis (Tool dividendenbereinigt, Hou/Xue/Zhang nur splitbereinigt; George & Hwang nach Prüfung am Original 02.12. nicht genannt, Prüflauf: 1 von 25 DE-Top-5-Plätzen mit anderem Titel) und Stichtag als Zufallsquelle (ohne Quelle). Irreführenden Split-Zusatz entfernt, dessen Test angepasst. Nur `docs/methodik.html` ändert sich; Rankings und andere Seiten byte-gleich. Schutz-Sperre GRÜN erwartet | MANUAL |
 | #98 | `47b7127` | 01.12. | **Rückbau Wegwerf-Prüflauf 52W-Kursbasis** (Skript, Workflow, Test, Eintrag in der Workflow-Liste) — Stand wie vor #97; Ergebnis in §4 Punkt 20. Keine Daten berührt. Schutz-Sperre ROT (Workflow-Datei gelöscht) | MANUAL |
 | #97 | `9126678`→`b137ab0` | 01.12. | **Wegwerf-Prüflauf 52W-Kursbasis:** `tools/pruef_52w_kursbasis.py` + Workflow `pruef_52w_kursbasis.yml` (nur Hand-Start, `contents: read`, kein Commit/Push/ntfy) — rechnet die 52W-Nähe der eingefrorenen DE-Rankings Juli–November mit Close statt Adj Close nach, Kontrolle mit Adj Close vorab. Lauf 01.12. (Run `46757478991`): ein Titelwechsel in 5 Stichtagen, August-Kontrolle wegen Lauf-48-Intraday-Kurs nur bedingt, siehe §4 Punkt 20. Per Folge-PR zurückgebaut. Schutz-Sperre ROT (neue Workflow-Datei) | MANUAL |
@@ -1325,6 +1326,49 @@ wurde (siehe §4 Punkt 15).
 Ersatzweg.** Ein bezahltes ntfy-Tier kommt nur in Betracht, falls der
 App-Push selbst ausfällt (bisher nicht beobachtet). Rückweg: jederzeit
 ein ntfy-Pro-Abo abschließen und das Topic auf Konto-Basis umstellen.
+
+**22. Lit-Checks 06.12. und 13.12.2026 (Deep-Check „Wo ist Edge?") —
+geprüft, nichts gebaut außer einem Methodik-Satz.** *(entschieden)*
+
+Quelle der Bewertungen: Easys Lit-Check-Berichte bzw. Sparring-Chat (aus
+dem Repo nicht belegbar). **Offen gemeldet:** welche der folgenden Funde
+zum 06.12. und welche zum 13.12. gehören, ist hier nicht getrennt
+überliefert — der Auftrag nannte beide Termine zusammen.
+- **Small-Cap-Markt (SDAX, S&P 400/600) zurückgestuft:** kein
+  verlässlicher Größen-Zusammenhang (Israel & Moskowitz, *Journal of
+  Financial Economics* 2013); nach 2005 auch über alle Aktien schwach
+  (Chen & Welch 2026, Arbeitspapier). Franz & Regele (2016, SDAX-Befund,
+  siehe Methodik-Seite) bleibt der einzige DE-Hinweis.
+- **Long-Seite gegen den Markt nach 2005 ≈ 0** (Chen & Welch 2026,
+  **Arbeitspapier**, nicht begutachtet).
+- **Profitabilität (Bruttogewinn/Bilanzsumme, Novy-Marx 2013, *JFE*):**
+  einzige Gruppe mit gesundem Median nach 2005 — aber **kein Beleg für
+  die Kombination mit Momentum, long-only, große Werte, nach 2005**
+  (einzige begutachtete Kombinationsstudie: Bhootra 2018, *Managerial
+  Finance*, Zuschnitt unklar). Datenlage dazu: yfinance liefert
+  `GrossProfit`/`TotalAssets` nur für **4 Jahre/5 Quartale** und **ohne
+  Veröffentlichungsdatum** (Quelltext yfinance 0.2.65,
+  `scrapers/fundamentals.py:129`); Banken/Versicherer ohne Bruttogewinn.
+  **Entscheidung: nicht bauen.**
+- **Rücktest verworfen:** historische Indexlisten gäbe es (HDAX:
+  STOXX-PDF „Historical Index Compositions"; S&P 500: inoffizielle
+  Nachbauten), aber Yahoo hat für die meisten ausgeschiedenen Titel keine
+  Kurse — gerade die Verlierer fehlen, nicht einmal ein Ausschluss-Test
+  wäre belastbar.
+- **Chart-Indikatoren:** kein belegter Vorteil nach Kosten.
+- **Halte-Puffer (Novy-Marx & Velikov, *RFS* 29(1), 2016, S. 104–147):**
+  begutachtet belegt, strengere Kauf- als Halte-Bedingung senkt Umsatz und
+  Kosten (Long-Short, US). Am Original geprüft im Sparring-Chat 13.12.2026
+  (Arbeitsfassung Aug. 2015; Druckfassung nur Zusammenfassung). Umgesetzt
+  nur als **ehrlicher Methodik-Satz ohne Schwelle (PR #100)** — keine
+  Halteregel im Tool.
+- **Nicht ergänzt, offen gemeldet:** Gérard & Jehl (*FAJ* 2025) als
+  zweite DE-Quelle — die vollständige Angabe steht noch nirgends im
+  Handover, deshalb bewusst weggelassen.
+
+*Diagnosen dazu (read-only, beide erledigt, siehe §10):* „Wo ist Edge
+messbar?" (13.12., durch die folgende ersetzt) und „Edge messbar machen"
+(13.12.).
 ---
 
 ## 5. Hygiene-Backlog
@@ -1997,6 +2041,7 @@ hier, damit niemand sie erneut aufmacht.
 | **PR 2 (Methodik/Karten) tatsächlich gemergt** (Merge-Commit `022c8ff`) | #84 | siehe §2, §4 Punkt 8, §6 Punkt 0 |
 | **Wiedervorlage 15.12.2026 („PR 3 Evaluation: Methodenwechsel sichtbar, Gesamtrückblick getrennt nach Regel") — gebaut als PR #85**; der Merge liegt bei Easy, die neue §3-Zeile (31.12.2026) prüft danach den ersten echten Dezember-Lauf | #85 | siehe §2, §4 Punkt 8, §6 Punkt 0 |
 | **Lit-Check 52-Wochen-Hoch entschieden:** US 100/0 ab Ranking 2026-11, DE 50/50 | Easy, 01.11.; Rechnung: #83 | siehe §4 Punkt 8, §7.6 |
+| **Diagnose „Edge messbar machen" (13.12.2026, read-only)** — ersetzt „Wo ist Edge messbar?" vom selben Tag. Ergebnis: Profitabilität mit freien Daten nicht stichtagsgenau (yfinance 4 Jahre, kein Veröffentlichungsdatum) → nicht bauen; kein Rücktest (Kurse Ausgeschiedener fehlen); Halte-Puffer nur als Methodik-Satz | Diagnose 13.12., Satz #100 | siehe §4 Punkt 22 |
 | **01.12.2026 Handlauf November:** Lauf 117, Stichtag 30.11.2026 für US UND DE eingefroren. Gewichte wie geplant: US `1,0/0,0` (`us_2026-11.json`), DE `0,5/0,5` (`de_2026-11.json`). Erster echter Vormonats-Block (PR #95) live, inkl. Methodenwechsel-Zeile für die USA ("Regel seit November 2026: nur 12-1-Momentum (vorher 50/50)."). Kein R1/R2-Verzug beobachtet — beide Märkte froren direkt ein. | Lauf 117 | `data/rankings/us_2026-11.json`, `de_2026-11.json`, `docs/index.html` |
 
 ### Geschlossene Punkte aus §4 (Volltext, geschlossen 03.11.2026)
