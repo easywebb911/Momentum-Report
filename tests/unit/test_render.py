@@ -1195,3 +1195,19 @@ def test_render_index_ohne_ranking_root_bleibt_unveraendert():
     Ranking) bleibt render_index() exakt wie vor diesem Umbau."""
     html = render_index([_view(warnung=False)], Date(2026, 8, 3))
     assert "Top-5 des Vormonats" not in html
+
+
+def test_methodik_halte_puffer_satz_mit_einschraenkung():
+    """Halte-Puffer ehrlich benannt (Novy-Marx & Velikov 2016), samt
+    Einschraenkung und ohne eigene Halteregel. Die Methodik-Seite ist EINE
+    Seite fuer US UND DE -- geprueft im Renderer und in der ausgelieferten
+    Datei; keine Zahl oder Schwelle aus der Studie auf der Seite."""
+    for html in (render_methodik(), Path("docs/methodik.html").read_text(encoding="utf-8")):
+        karte = html.split("Was aus dem Vormonat wurde", 1)[1].split("</article>", 1)[0]
+        assert "Wer zum Kaufen eine strengere\nBedingung verlangt als zum Halten" in karte
+        assert "(Novy-Marx &amp; Velikov 2016)" in karte
+        assert "nicht an einer Top-5-Auswahl" in karte
+        assert "Dieses Tool gibt weiterhin\n<strong>keine Halte- oder Verkaufsregel</strong> vor." in karte
+        assert "The Review of Financial Studies 29(1), S. 104–147" in karte
+        for zahl in ("34,5", "18,8", "0,65", "0,35", "Zehntel", "Fünftel"):
+            assert zahl not in karte, zahl
