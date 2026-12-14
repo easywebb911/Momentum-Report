@@ -51,7 +51,7 @@ def test_methodik_seite_nennt_keine_unbekannte_quelle():
     # Autorennamen, die auf der Seite auftauchen duerften
     for name in ("Jegadeesh", "George", "Hwang", "Rouwenhorst", "Moskowitz", "Asness", "Chui", "Fama",
                  "Hou", "Xue", "Zhang", "Barroso", "Wang", "Informed Momentum", "Burghof",
-                 "Prothmann", "Franz", "Regele", "Gupta", "Liu"):
+                 "Prothmann", "Franz", "Regele", "Gupta", "Liu", "Novy-Marx", "Velikov"):
         if name in METHODIK:
             assert any(name in autoren for autoren in bekannt), name
 

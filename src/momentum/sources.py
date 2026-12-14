@@ -311,6 +311,34 @@ WEIGHTING_SOURCES: tuple[str, ...] = (
     "weights_franz_regele",
 )
 
+# --- Halte-Puffer (Methodik-Karte "Was aus dem Vormonat wurde") ----------
+# Traegt KEINE Rechnung -- nur den Hinweis, dass eine strengere Kauf- als
+# Halte-Bedingung in der Forschung Kosten senkt. Das Tool gibt weiterhin
+# keine Halteregel vor.
+#
+# Pruefstand: am Original geprueft im Sparring-Chat 13.12.2026
+# (Arbeitsfassung Aug. 2015 von der Autorenseite; Druckfassung nur
+# Zusammenfassung). Gepruefte Werte -- NUR als Beleg hier und im PR-Text,
+# bewusst NICHT auf der Seite: Momentum-Umsatz je Seite 34,5 % -> 18,8 %
+# pro Monat, Kosten 0,65 % -> 0,35 % pro Monat mit der Regel "kaufen im
+# obersten Zehntel, halten bis Abstieg aus dem obersten Fuenftel".
+# Grenzen: Tabellen nicht exakt vergleichbar; gemessen nur Long-Short
+# (Kauf- und Leerverkaufsseite), US-Aktien, keine Top-5-Auswahl.
+_ALL += [
+    Source(
+        key="holding_buffer",
+        authors="Novy-Marx & Velikov",
+        year=2016,
+        journal="The Review of Financial Studies 29(1), S. 104–147",
+        title="A Taxonomy of Anomalies and Their Trading Costs",
+        claim=(
+            "Wer zum Kaufen eine strengere Bedingung verlangt als zum Halten, "
+            "handelt seltener und spart Handelskosten. Gemessen an US-Aktien "
+            "mit Kauf- und Leerverkaufsseite, nicht an einer Top-5-Auswahl."
+        ),
+    ),
+]
+
 SOURCES: dict[str, Source] = {s.key: s for s in _ALL}
 
 # Belege, die JEDE gewichtete Score-Komponente tragen muss.

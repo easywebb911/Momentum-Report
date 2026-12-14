@@ -1801,13 +1801,18 @@ Termine verteilt, verringert diesen Zufall.</p>""",
         "<h2>Vormonats-Ränge als Halte-Hilfe</h2>",
         _method_card(
             "Was aus dem Vormonat wurde",
-            (),
+            ("holding_buffer",),
             """<p>Unter den aktuellen Top-5 zeigt die Übersicht zusätzlich, welchen
 Rang die Titel des <strong>Vormonats</strong> jetzt haben — oder ob sie
 nicht mehr bewertbar sind (z. B. nicht mehr handelbar oder nicht mehr im
 Index). Das ist reine Information zum eigenen Nachvollziehen, <strong>keine
 Halte- oder Verkaufsregel</strong> und keine neue Kennzahl: Rang und
 Gewichte stammen unverändert aus dem jeweils eingefrorenen Monats-Ranking.</p>
+<p>Eine Untersuchung zu Handelskosten zeigt: Wer zum Kaufen eine strengere
+Bedingung verlangt als zum Halten, handelt seltener und spart Kosten
+(Novy-Marx &amp; Velikov 2016). Gemessen wurde das an US-Aktien mit Kauf- und
+Leerverkaufsseite, nicht an einer Top-5-Auswahl. Dieses Tool gibt weiterhin
+<strong>keine Halte- oder Verkaufsregel</strong> vor.</p>
 <p>Ändert sich zwischen Vormonat und aktuellem Monat die Gewichtung (siehe
 oben, „Die zwei Zutaten des Scores"), steht das als Hinweis dabei — damit
 ein Rang-Sprung nicht fälschlich als Erfolg oder Rückgang der Methode
