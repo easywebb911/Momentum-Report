@@ -243,3 +243,114 @@ def download_prices(
             flush=True,
         )
     return PriceBundle(adjusted=adjusted, turnover=turnover, stats=stats, close=roh)
+
+
+# --------------------------------------------------------------------------
+# Naechste Quartalszahlen je Top-5-Titel (reine Anzeige)
+#
+# Grundlage: Pruef-Lauf Zahlentermine 20.12.2026 (SESSION_HANDOVER.md §4
+# Punkt 23): `Ticker.calendar` lieferte US 50/50, DE 49/50 einen kuenftigen
+# Termin, 0 Drosselung, Datum in UTC und Boersenzeit gleich.
+#
+# Geht in KEINE Rechnung ein -- weder Score noch Rang noch Filter -- und
+# wird NIRGENDS gespeichert (nicht im Ranking, nicht in top5.json, nicht in
+# status.json). Nur die Karte zeigt ihn. Ob Yahoo den Termin als
+# "geschaetzt" fuehrt, gibt `Ticker.calendar` nicht weiter; deshalb steht
+# auf der Karte nur der allgemeine Hinweis "laut Yahoo, ohne Gewaehr".
+#
+# Fail-soft: JEDE Ausnahme fuehrt zu "kein Termin" und wird im Log
+# gezaehlt -- dieser Abruf darf den Lauf nie abbrechen.
+# --------------------------------------------------------------------------
+
+# Feste Pause zwischen zwei Abrufen (Sekunden). Bei hoechstens 5 Titeln je
+# Markt sind das wenige Sekunden je Lauf.
+ZAHLENTERMIN_PAUSE_SEKUNDEN = 1.0
+
+
+@dataclass(frozen=True)
+class Zahlentermin:
+    """Naechster Termin der Quartalszahlen laut Yahoo.
+
+    von == bis: Einzeldatum. von < bis: Yahoo nennt nur eine Spanne.
+    """
+
+    von: Date
+    bis: Date
+
+    @property
+    def ist_spanne(self) -> bool:
+        return self.von != self.bis
+
+
+def _calendar_yahoo(ticker: str):  # pragma: no cover - echter Netzpfad
+    import yfinance as yf
+
+    return yf.Ticker(ticker).calendar
+
+
+def _termin_aus_calendar(kalender, heute: Date) -> tuple[Zahlentermin | None, str]:
+    """(Termin oder None, Art). Art: datum | spanne | vergangen | leer | unerwartet.
+
+    "unerwartet" heisst: die Antwort hat eine andere Form als im Pruef-Lauf
+    (kein Dict, kein Feld "Earnings Date", kein reines Datum, mehr als zwei
+    Eintraege). Dann wird NICHTS umgebogen -- die Karte zeigt keinen
+    Termin, das Log nennt die Art.
+    """
+    if not kalender:
+        return None, "leer"
+    if not isinstance(kalender, dict):
+        return None, "unerwartet"
+    tage = kalender.get("Earnings Date")
+    if tage is None:
+        return None, "leer"
+    if not isinstance(tage, (list, tuple)):
+        return None, "unerwartet"
+    if not tage:
+        return None, "leer"
+    # datetime ist eine Unterklasse von date -- ausdruecklich ausschliessen:
+    # eine Uhrzeit war im Pruef-Lauf nicht vorgesehen und wird gemeldet,
+    # nicht still auf einen Tag gekuerzt.
+    if len(tage) > 2 or not all(
+        isinstance(t, Date) and not isinstance(t, _dt.datetime) for t in tage
+    ):
+        return None, "unerwartet"
+    von, bis = min(tage), max(tage)
+    if bis < heute:
+        return None, "vergangen"
+    termin = Zahlentermin(von=von, bis=bis)
+    return termin, ("spanne" if termin.ist_spanne else "datum")
+
+
+def lade_zahlentermine(
+    tickers: list[str],
+    heute: Date,
+    *,
+    abrufer=None,
+    sleep=time.sleep,
+    log=print,
+) -> dict[str, Zahlentermin]:
+    """Je Ticker EIN Abruf `Ticker.calendar`, feste Pause dazwischen.
+
+    Gibt nur Ticker MIT kuenftigem Termin zurueck; fehlt ein Ticker im
+    Ergebnis, heisst das "kein Termin". `abrufer` ist die Test-Naht
+    (ticker -> calendar-Dict); ohne ihn laeuft der echte Yahoo-Abruf.
+    """
+    if abrufer is None:  # pragma: no cover - echter Netzpfad
+        abrufer = _calendar_yahoo
+    ergebnis: dict[str, Zahlentermin] = {}
+    arten: dict[str, int] = {}
+    for i, ticker in enumerate(tickers):
+        if i:
+            sleep(ZAHLENTERMIN_PAUSE_SEKUNDEN)
+        try:
+            termin, art = _termin_aus_calendar(abrufer(ticker), heute)
+        except Exception as exc:  # noqa: BLE001 - Anzeige darf den Lauf nie stoppen
+            termin, art = None, f"fehler_{type(exc).__name__}"
+        arten[art] = arten.get(art, 0) + 1
+        if termin is not None:
+            ergebnis[ticker] = termin
+    log(
+        f"[zahlen] {len(tickers)} Titel (ab {tickers[0] if tickers else '-'}), "
+        f"{len(ergebnis)} mit Termin; Arten {dict(sorted(arten.items()))}"
+    )
+    return ergebnis

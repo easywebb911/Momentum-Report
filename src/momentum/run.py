@@ -29,7 +29,7 @@ import traceback
 from pathlib import Path
 
 from .config import HISTORY_DAYS, MARKETS, TOP_N, Market
-from .data import PriceBundle, download_prices
+from .data import PriceBundle, download_prices, lade_zahlentermine
 from .evaluation import (
     EVAL_DIR,
     all_evaluations,
@@ -249,6 +249,9 @@ def process_market(
     # nicht mitgibt (u. a. alle bestehenden Tests) -- nur main() gibt die
     # ECHTE Uhrzeit weiter. Siehe zu_frueh_fuer_stichtag().
     jetzt_utc: _dt.time = _dt.time.max,
+    # Test-Naht fuer die Anzeige "Naechste Zahlen" (siehe
+    # data.lade_zahlentermine); ohne sie laeuft der echte Yahoo-Abruf.
+    termin_abrufer=None,
 ) -> tuple[MarketView, dict | None, dict]:
     """Einen Markt verarbeiten. Gibt (Ansicht, neues Ranking oder None, Status)."""
     universe = load_universe(market.universe_file)
@@ -490,6 +493,10 @@ def process_market(
         # Beschreibende Angaben zur Anzeige. Fehlt die Datei, bleibt das
         # Dict leer und die Karten zeigen "—" -- der Lauf laeuft weiter.
         meta=load_meta(market.key),
+        # Reine Anzeige, nirgends gespeichert; fail-soft (siehe data.py).
+        naechste_zahlen=lade_zahlentermine(
+            list(top)[:TOP_N], today, abrufer=termin_abrufer, log=log
+        ),
     )
     return view, new_ranking, status
 

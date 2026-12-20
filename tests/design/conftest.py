@@ -25,6 +25,7 @@ from urllib.parse import urlsplit
 import pytest
 
 from momentum.config import MARKETS_BY_KEY
+from momentum.data import Zahlentermin
 from momentum.render import (
     MarketView,
     render_evaluation,
@@ -268,6 +269,12 @@ KONFLUENZ_HISTORIE = [
 ]
 
 
+NAECHSTE_ZAHLEN = {
+    "BRK-B": Zahlentermin(Date(2027, 2, 2), Date(2027, 2, 2)),
+    "TICK1": Zahlentermin(Date(2026, 12, 28), Date(2027, 1, 5)),
+}
+
+
 @pytest.fixture(scope="session")
 def seite(tmp_path_factory):
     """Vollstaendige Seite mit allen Kanten: langer Name, Warnlage, grosse Zahlen."""
@@ -282,6 +289,10 @@ def seite(tmp_path_factory):
             {"BRK-B": 987654.32, "TICK1": 12.5, "TICK2": 1234.56, "TICK3": 9.99, "TICK4": 100.0},
             Date(2026, 8, 31),
             META,
+            # "Naechste Zahlen": alle drei Faelle auf EINER Seite --
+            # Einzeldatum (BRK-B, Karte mit langem Namen), Spanne ueber den
+            # Jahreswechsel (TICK1, laengster Text), kein Termin (Rest).
+            NAECHSTE_ZAHLEN,
         ),
         MarketView(
             MARKETS_BY_KEY["de"],
