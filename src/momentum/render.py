@@ -24,6 +24,7 @@ from .config import (
     WORKFLOW_LAUF,
     Market,
 )
+from .data import Zahlentermin
 from .konfluenz import ELLIOTT_SEITE
 from .kursvergleich import MIN_VERGLEICHSQUOTE as KV_MIN_VERGLEICHSQUOTE
 from .kursvergleich import TOLERANZ as KV_DE_TOLERANZ
@@ -105,6 +106,10 @@ class MarketView:
     # Mit Vorgabewert, damit jeder bestehende Aufruf unveraendert bleibt --
     # ohne die Datei sieht die Karte aus wie vorher.
     meta: dict[str, dict[str, str]] = field(default_factory=dict)
+    # Naechste Quartalszahlen je Ticker laut Yahoo (siehe
+    # data.lade_zahlentermine). Vorgabe leer = "kein Termin" -- jeder
+    # bestehende Aufruf bleibt unveraendert, die Karte zeigt dann keine Zeile.
+    naechste_zahlen: dict[str, Zahlentermin] = field(default_factory=dict)
 
 
 def de_date(day: Date) -> str:
@@ -113,6 +118,19 @@ def de_date(day: Date) -> str:
 
 def de_daymonth(day: Date) -> str:
     return f"{day.day:02d}.{day.month:02d}."
+
+
+_WOCHENTAGE_KURZ = ("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
+
+
+def zahlentermin_text(termin: Zahlentermin) -> str:
+    """Einzeldatum "Di 03.02.2027"; Spanne IMMER als Spanne
+    ("ca. 28.01.–02.02.2027", ueber den Jahreswechsel mit beiden Jahren).
+    """
+    if not termin.ist_spanne:
+        return f"{_WOCHENTAGE_KURZ[termin.von.weekday()]} {de_date(termin.von)}"
+    anfang = de_daymonth(termin.von) if termin.von.year == termin.bis.year else de_date(termin.von)
+    return f"ca. {anfang}–{de_date(termin.bis)}"
 
 
 _MONATSNAMEN = (
@@ -667,6 +685,15 @@ def _card(row: dict, view: MarketView) -> str:
     # soll.
     stichtag = Date.fromisoformat(view.ranking["stichtag"])
     stichtag_kurs_text = f"{market.currency_symbol}{NBSP}{de_num(row['kurs_stichtag'], 2)}"
+    # Naechste Quartalszahlen laut Yahoo: reine Tatsache, keine Wertung,
+    # kein Countdown, keine Farbe. Kein Termin -> die Zeile fehlt ganz.
+    termin = view.naechste_zahlen.get(row["ticker"])
+    zahlen_zeile = (
+        '\n        <p class="card-ft card-ft--zahlen">Nächste Zahlen: '
+        f"{e(zahlentermin_text(termin))} · laut Yahoo, ohne Gewähr</p>"
+        if termin is not None
+        else ""
+    )
     return f"""      <article class="card card--{e(market.key)}">
         <div class="card-hd">
           <div class="card-id">
@@ -718,7 +745,7 @@ def _card(row: dict, view: MarketView) -> str:
           </div>
         </div>{hinweis_52w}
         <p class="card-ft card-ft--stichtag">Kurs vom {de_daymonth(stichtag)}, <strong>eingefroren</strong>
-           — Basis für dieses Ranking: <strong>{stichtag_kurs_text}</strong>.</p>
+           — Basis für dieses Ranking: <strong>{stichtag_kurs_text}</strong>.</p>{zahlen_zeile}
       </article>"""
 
 
@@ -1941,6 +1968,19 @@ Aussage.</p>
 Kursvergleich verändert weder Rang noch Score noch den
 Handelbarkeits-Filter. Er kann ausschließlich den Lauf anhalten (ein rotes
 Signal im Vertragstest), nie ihn im Hintergrund verändern.</p>""",
+        ),
+        _method_card(
+            "Nächste Zahlen",
+            (),
+            """<p>Auf jeder Top-5-Karte steht, wann das Unternehmen laut Yahoo
+Finance seine nächsten Quartalszahlen vorlegt. Der Termin stammt allein von
+Yahoo und kann sich verschieben. Ob er schon bestätigt oder nur geschätzt
+ist, erfährt das Werkzeug nicht — deshalb steht dort „laut Yahoo, ohne
+Gewähr". Nennt Yahoo nur einen Zeitraum, steht der ganze Zeitraum da
+(„ca. …"). Kennt Yahoo keinen künftigen Termin, fehlt die Zeile.</p>
+<p><strong>Reine Information zum Planen, keine Regel:</strong> der Termin
+geht weder in den Score noch in den Rang noch in einen Filter ein und wird
+nicht gespeichert.</p>""",
         ),
         "</main>",
     ]

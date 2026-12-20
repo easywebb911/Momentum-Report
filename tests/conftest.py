@@ -140,6 +140,25 @@ def kein_split_kalender_im_netz(monkeypatch):
     monkeypatch.setattr("momentum.kursvergleich_us.lade_splits_yahoo", verboten)
 
 
+@pytest.fixture(autouse=True)
+def kein_zahlentermin_im_netz(monkeypatch):
+    """Sperre: kein Test ruft Yahoos `Ticker.calendar` ab.
+
+    Die Anzeige "Naechste Zahlen" (data.lade_zahlentermine) haengt nicht am
+    injizierten `downloader`, sondern an einem eigenen Abruf je Top-5-Titel.
+    Die Sperre laesst den Lauf NICHT scheitern -- sie fuehrt in den
+    Fail-soft-Pfad ("kein Termin", Karte ohne Zeile), genau wie ein echter
+    Ausfall. Die Pause wird auf 0 gesetzt, damit Lauf-Tests nicht warten.
+    Wer Termine pruefen will, spielt sie ueber `termin_abrufer`/`abrufer` ein.
+    """
+
+    def verboten(*_args, **_kwargs):
+        raise AssertionError("Test versucht, Yahoos Zahlentermine abzurufen")
+
+    monkeypatch.setattr("momentum.data._calendar_yahoo", verboten)
+    monkeypatch.setattr("momentum.data.ZAHLENTERMIN_PAUSE_SEKUNDEN", 0)
+
+
 # --------------------------------------------------------------------------
 # Ersatz fuer yfinance
 # --------------------------------------------------------------------------

@@ -184,6 +184,47 @@ def test_der_eingefrorene_stichtag_kurs_ist_lesbar_und_bricht_nicht_um(oeffne, s
             f"der Satz tritt aus der Karte aus: {eintrag}"
 
 
+@pytest.mark.parametrize("schriftgroesse", [16, 20])
+def test_naechste_zahlen_einzeldatum_spanne_und_ohne_termin(oeffne, schriftgroesse):
+    """Anzeige "Naechste Zahlen": Einzeldatum und Spanne stehen lesbar in
+    der Karte; ohne Termin fehlt die Zeile ganz, ohne Luecke -- die Karte
+    endet dann wie bisher mit dem Stichtag-Satz."""
+    page = oeffne("index.html", schriftgroesse)
+    befund = page.evaluate(
+        """() => Array.from(document.querySelectorAll('.card')).map(karte => {
+             const zeile = karte.querySelector('.card-ft--zahlen');
+             const ticker = karte.querySelector('.ticker');
+             const letztes = karte.lastElementChild;
+             const r = zeile ? zeile.getBoundingClientRect() : null;
+             const zeilenhoehe = zeile ? parseFloat(getComputedStyle(zeile).lineHeight) : null;
+             return {
+               ticker: ticker ? ticker.textContent : null,
+               text: zeile ? zeile.textContent : null,
+               letztes: letztes ? letztes.className : null,
+               rechts: r ? r.right : null,
+               zeilen: r && zeilenhoehe ? Math.round(r.height / zeilenhoehe) : null,
+               karten_rechts: karte.getBoundingClientRect().right,
+               karten_unten: karte.getBoundingClientRect().bottom,
+               letztes_unten: letztes ? letztes.getBoundingClientRect().bottom : null,
+             };
+           }).filter(k => k.ticker)"""
+    )
+    mit = {k["ticker"]: k for k in befund if k["text"]}
+    ohne = [k for k in befund if not k["text"]]
+    assert set(mit) == {"BRK-B", "TICK1"}, befund
+    assert mit["BRK-B"]["text"] == "Nächste Zahlen: Di 02.02.2027 · laut Yahoo, ohne Gewähr"
+    assert mit["TICK1"]["text"] == "Nächste Zahlen: ca. 28.12.2026–05.01.2027 · laut Yahoo, ohne Gewähr"
+    for k in mit.values():
+        assert "card-ft--zahlen" in k["letztes"], k
+        assert k["rechts"] <= k["karten_rechts"] + 0.5, f"Zeile tritt aus der Karte aus: {k}"
+        assert k["zeilen"] <= 2, f"Zeile bricht zu oft um: {k}"
+    assert ohne, "keine Karte ohne Termin auf der Testseite"
+    for k in ohne:
+        # Keine Luecke: die Karte endet mit dem Stichtag-Satz, wie bisher.
+        assert "card-ft--stichtag" in k["letztes"], k
+        assert k["karten_unten"] - k["letztes_unten"] < 40, k
+
+
 def test_karte_und_kacheln_haben_sinnvolle_breiten(oeffne):
     """Bei 390 px: Karte ~358 px, Kacheln je gut 110 px — nichts wird gequetscht."""
     page = oeffne("index.html")
