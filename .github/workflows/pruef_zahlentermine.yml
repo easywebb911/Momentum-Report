@@ -1,0 +1,40 @@
+# WEGWERF-PRUEFLAUF "Zahlentermine" (Diagnose 20.12.2026). Reine
+# Diagnose: fragt fuer die Top-Titel der juengsten eingefrorenen Rankings
+# den naechsten Termin der Quartalszahlen bei Yahoo ab und schreibt das
+# Ergebnis NUR in die Job-Summary. Nur per Hand ausgeloest, keine Cron,
+# keine Eingaben, keine Secrets.
+#
+# HARTE GRENZE: schreibt NICHTS ins Repository (nur `contents: read`),
+# kein Commit, kein Push, kein ntfy. Wird nach dem einen Lauf per
+# Rueckbau-PR wieder entfernt.
+name: Prüflauf Zahlentermine
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: src
+    steps:
+      - name: Quelltext holen
+        uses: actions/checkout@v5
+
+      - name: Python einrichten
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Abhaengigkeiten
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Zahlentermine pruefen
+        run: python tools/pruef_zahlentermine.py

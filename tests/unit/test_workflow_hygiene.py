@@ -84,6 +84,10 @@ def test_es_gibt_die_erwarteten_workflows():
         # ueber 48 Std. nicht mehr per ntfy_relay.yml gemeldet hat, das
         # kein einzelner Agenten-Lauf selbst melden kann.
         "agenten_kontrolle.yml",
+        # Wegwerf-Pruefung Zahlentermine (tools/pruef_zahlentermine.py) --
+        # nur per Hand, schreibt nichts; wird nach dem einen Lauf per
+        # Rueckbau-PR samt Skript wieder entfernt.
+        "pruef_zahlentermine.yml",
     }
 
 
