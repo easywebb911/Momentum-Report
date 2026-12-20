@@ -1370,6 +1370,32 @@ zum 06.12. und welche zum 13.12. gehören, ist hier nicht getrennt
 *Diagnosen dazu (read-only, beide erledigt, siehe §10):* „Wo ist Edge
 messbar?" (13.12., durch die folgende ersetzt) und „Edge messbar machen"
 (13.12.).
+
+**23. Prüflauf Zahlentermine 20.12.2026 — Yahoo liefert den nächsten
+Quartalstermin fast lückenlos.** *(Ergebnis, Entscheidung Easy offen)*
+
+Prüflauf aus PR #101 (Skript-Stand `8ea3b76`), Actions-Run
+`50625893068`, grün, 193 s; per Rückbau-PR #102 entfernt. Ranking
+2026-11, je Markt Top-50 (enthält Top-5), je Titel ein Abruf
+`Ticker.calendar` (yfinance 0.2.65), oberste 10 zusätzlich
+`get_earnings_dates()`. 120 Abrufe, **0 gedrosselt, 0 gescheitert**.
+- **US:** 50 von 50 mit künftigem Termin (alle Einzeldatum, keine
+  Spanne); Top-5 5 von 5; Abstand 33–94 Tage (Median 51).
+- **DE:** 49 von 50 (fehlt: SRT3.DE, kein Termin); Top-5 5 von 5;
+  Abstand 39–102 Tage (Median 68). Keine vergangenen Termine.
+- **Widersprüche zur Diagnose (gemeldet, nicht angepasst):**
+  1. Yahoo liefert in der Rohantwort das Feld `isEarningsDateEstimate`
+     (100 von 100) und zusätzlich `earningsCallDate` (100 von 100) —
+     yfinance gibt beide nicht weiter. Die Werte (geschätzt ja/nein)
+     hat der Lauf bewusst nicht ausgegeben (nur Feldnamen).
+  2. Die Roh-Zeitstempel enthalten **Uhrzeiten** (US 13:30 bzw.
+     20:00/21:00 UTC = vor Börsenbeginn / nach Börsenschluss New York;
+     DE 10:00 UTC = 11:00 Frankfurt). Bei allen 20 geprüften Titeln ist
+     das Datum in UTC und in Börsenzeit trotzdem **gleich**.
+  3. **Gegenprobe `get_earnings_dates()` ohne Ergebnis:** bei 20 von 20
+     kein künftiges Datum, keine Ausnahme. Ob die Antwort leer war oder
+     nur vergangene Termine enthielt, unterscheidet das Skript nicht —
+     als zweiter Weg derzeit **nicht belastbar**.
 ---
 
 ## 5. Hygiene-Backlog
