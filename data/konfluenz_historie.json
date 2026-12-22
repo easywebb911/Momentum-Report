@@ -143,6 +143,18 @@
       "quelle": "automatisch"
     },
     {
+      "ticker": "BAYN.DE",
+      "name": "Bayer AG",
+      "momentum_rang": 5,
+      "momentum_score": 84.810127,
+      "momentum_stichtag": "2026-11-30",
+      "elliott_score": 64.07,
+      "elliott_close": 54.6,
+      "markt": "de",
+      "markt_name": "Deutschland",
+      "quelle": "automatisch"
+    },
+    {
       "ticker": "DB1.DE",
       "name": "Deutsche Börse AG",
       "momentum_rang": 3,
