@@ -55,10 +55,6 @@
     "name": "American Electric Power",
     "sektor": "Utilities"
   },
-  "AES": {
-    "name": "AES Corporation",
-    "sektor": "Utilities"
-  },
   "AFL": {
     "name": "Aflac",
     "sektor": "Financials"
@@ -157,15 +153,11 @@
   },
   "APP": {
     "name": "AppLovin",
-    "sektor": "Information Technology"
+    "sektor": "Communication Services"
   },
   "APTV": {
     "name": "Aptiv",
     "sektor": "Consumer Discretionary"
-  },
-  "ARE": {
-    "name": "Alexandria Real Estate Equities",
-    "sektor": "Real Estate"
   },
   "ARES": {
     "name": "Ares Management",
@@ -174,10 +166,6 @@
   "ATO": {
     "name": "Atmos Energy",
     "sektor": "Utilities"
-  },
-  "AVB": {
-    "name": "AvalonBay Communities",
-    "sektor": "Real Estate"
   },
   "AVGO": {
     "name": "Broadcom",
@@ -227,6 +215,10 @@
     "name": "Becton Dickinson",
     "sektor": "Health Care"
   },
+  "BE": {
+    "name": "Bloom Energy",
+    "sektor": "Industrials"
+  },
   "BEN": {
     "name": "Franklin Resources",
     "sektor": "Financials"
@@ -250,10 +242,6 @@
   "BKR": {
     "name": "Baker Hughes",
     "sektor": "Energy"
-  },
-  "BLDR": {
-    "name": "Builders FirstSource",
-    "sektor": "Industrials"
   },
   "BLK": {
     "name": "BlackRock",
@@ -487,10 +475,6 @@
     "name": "Cognizant",
     "sektor": "Information Technology"
   },
-  "CTVA": {
-    "name": "Corteva",
-    "sektor": "Materials"
-  },
   "CVNA": {
     "name": "Carvana",
     "sektor": "Consumer Discretionary"
@@ -517,7 +501,7 @@
   },
   "DD": {
     "name": "DuPont",
-    "sektor": "Materials"
+    "sektor": "Industrials"
   },
   "DDOG": {
     "name": "Datadog",
@@ -603,10 +587,6 @@
     "name": "Dexcom",
     "sektor": "Health Care"
   },
-  "EA": {
-    "name": "Electronic Arts",
-    "sektor": "Communication Services"
-  },
   "EBAY": {
     "name": "eBay Inc.",
     "sektor": "Consumer Discretionary"
@@ -657,10 +637,6 @@
   },
   "EQIX": {
     "name": "Equinix",
-    "sektor": "Real Estate"
-  },
-  "EQR": {
-    "name": "Equity Residential",
     "sektor": "Real Estate"
   },
   "EQT": {
@@ -746,6 +722,10 @@
   "FE": {
     "name": "FirstEnergy",
     "sektor": "Utilities"
+  },
+  "FERG": {
+    "name": "Ferguson Enterprises",
+    "sektor": "Industrials"
   },
   "FFIV": {
     "name": "F5, Inc.",
@@ -979,6 +959,10 @@
     "name": "International Flavors & Fragrances",
     "sektor": "Materials"
   },
+  "ILMN": {
+    "name": "Illumina, Inc.",
+    "sektor": "Health Care"
+  },
   "INCY": {
     "name": "Incyte",
     "sektor": "Health Care"
@@ -1099,10 +1083,6 @@
     "name": "Kroger",
     "sektor": "Consumer Staples"
   },
-  "KVUE": {
-    "name": "Kenvue",
-    "sektor": "Consumer Staples"
-  },
   "L": {
     "name": "Loews Corporation",
     "sektor": "Financials"
@@ -1142,6 +1122,10 @@
   "LMT": {
     "name": "Lockheed Martin",
     "sektor": "Industrials"
+  },
+  "LNG": {
+    "name": "Cheniere Energy",
+    "sektor": "Energy"
   },
   "LNT": {
     "name": "Alliant Energy",
@@ -1200,7 +1184,7 @@
     "sektor": "Information Technology"
   },
   "MCK": {
-    "name": "McKesson Corporation",
+    "name": "McKesson",
     "sektor": "Health Care"
   },
   "MCO": {
@@ -1247,10 +1231,6 @@
     "name": "Altria",
     "sektor": "Consumer Staples"
   },
-  "MOS": {
-    "name": "Mosaic Company (The)",
-    "sektor": "Materials"
-  },
   "MPC": {
     "name": "Marathon Petroleum",
     "sektor": "Energy"
@@ -1280,7 +1260,7 @@
     "sektor": "Financials"
   },
   "MSCI": {
-    "name": "MSCI Inc.",
+    "name": "MSCI",
     "sektor": "Financials"
   },
   "MSFT": {
@@ -1395,6 +1375,10 @@
     "name": "Oneok",
     "sektor": "Energy"
   },
+  "OKTA": {
+    "name": "Okta, Inc.",
+    "sektor": "Information Technology"
+  },
   "OMC": {
     "name": "Omnicom Group",
     "sektor": "Communication Services"
@@ -1408,7 +1392,7 @@
     "sektor": "Information Technology"
   },
   "ORLY": {
-    "name": "O’Reilly Automotive",
+    "name": "O'Reilly Automotive",
     "sektor": "Consumer Discretionary"
   },
   "OTIS": {
@@ -1418,6 +1402,10 @@
   "OXY": {
     "name": "Occidental Petroleum",
     "sektor": "Energy"
+  },
+  "P": {
+    "name": "Everpure",
+    "sektor": "Information Technology"
   },
   "PANW": {
     "name": "Palo Alto Networks",
@@ -1515,10 +1503,6 @@
     "name": "Public Storage",
     "sektor": "Real Estate"
   },
-  "PSKY": {
-    "name": "Paramount Skydance Corporation",
-    "sektor": "Communication Services"
-  },
   "PSX": {
     "name": "Phillips 66",
     "sektor": "Energy"
@@ -1547,6 +1531,10 @@
     "name": "Royal Caribbean Group",
     "sektor": "Consumer Discretionary"
   },
+  "RDDT": {
+    "name": "Reddit",
+    "sektor": "Communication Services"
+  },
   "REG": {
     "name": "Regency Centers",
     "sektor": "Real Estate"
@@ -1563,12 +1551,20 @@
     "name": "Raymond James Financial",
     "sektor": "Financials"
   },
+  "RKT": {
+    "name": "Rocket Companies",
+    "sektor": "Financials"
+  },
   "RL": {
     "name": "Ralph Lauren Corporation",
     "sektor": "Consumer Discretionary"
   },
   "RMD": {
     "name": "ResMed",
+    "sektor": "Health Care"
+  },
+  "ROIV": {
+    "name": "Roivant Sciences",
     "sektor": "Health Care"
   },
   "ROK": {
@@ -1619,6 +1615,10 @@
     "name": "J.M. Smucker Company (The)",
     "sektor": "Consumer Staples"
   },
+  "SKYD": {
+    "name": "Skydance",
+    "sektor": "Communication Services"
+  },
   "SLB": {
     "name": "Schlumberger",
     "sektor": "Energy"
@@ -1626,6 +1626,10 @@
   "SMCI": {
     "name": "Supermicro",
     "sektor": "Information Technology"
+  },
+  "SN": {
+    "name": "SharkNinja",
+    "sektor": "Consumer Discretionary"
   },
   "SNA": {
     "name": "Snap-on",
@@ -1707,10 +1711,6 @@
     "name": "AT&T",
     "sektor": "Communication Services"
   },
-  "TAP": {
-    "name": "Molson Coors Beverage Company",
-    "sektor": "Consumer Staples"
-  },
   "TDG": {
     "name": "TransDigm Group",
     "sektor": "Industrials"
@@ -1718,10 +1718,6 @@
   "TDY": {
     "name": "Teledyne Technologies",
     "sektor": "Information Technology"
-  },
-  "TECH": {
-    "name": "Bio-Techne",
-    "sektor": "Health Care"
   },
   "TEL": {
     "name": "TE Connectivity",
@@ -1795,13 +1791,13 @@
     "name": "Trane Technologies",
     "sektor": "Industrials"
   },
-  "TTD": {
-    "name": "Trade Desk (The)",
-    "sektor": "Communication Services"
-  },
   "TTWO": {
     "name": "Take-Two Interactive",
     "sektor": "Communication Services"
+  },
+  "TWLO": {
+    "name": "Twilio",
+    "sektor": "Information Technology"
   },
   "TXN": {
     "name": "Texas Instruments",
@@ -1879,6 +1875,10 @@
     "name": "Vulcan Materials Company",
     "sektor": "Materials"
   },
+  "VMRK": {
+    "name": "Vivmark Residential",
+    "sektor": "Real Estate"
+  },
   "VRSK": {
     "name": "Verisk Analytics",
     "sektor": "Industrials"
@@ -1907,6 +1907,10 @@
     "name": "Viatris",
     "sektor": "Health Care"
   },
+  "VYLR": {
+    "name": "Vylor",
+    "sektor": "Consumer Staples"
+  },
   "VZ": {
     "name": "Verizon",
     "sektor": "Communication Services"
@@ -1918,10 +1922,6 @@
   "WAT": {
     "name": "Waters Corporation",
     "sektor": "Health Care"
-  },
-  "WBD": {
-    "name": "Warner Bros. Discovery",
-    "sektor": "Communication Services"
   },
   "WDAY": {
     "name": "Workday, Inc.",

@@ -55,25 +55,21 @@
     "name": "BEIERSDORF AG",
     "sektor": "Nichtzyklische Konsumgüter"
   },
+  "BFSA.DE": {
+    "name": "BEFESA SA",
+    "sektor": "Industrie"
+  },
   "BMW.DE": {
-    "name": "BMW AG",
+    "name": "BMW",
     "sektor": "Zyklische Konsumgüter"
   },
   "BNR.DE": {
     "name": "BRENNTAG",
     "sektor": "Industrie"
   },
-  "BOSS.DE": {
-    "name": "HUGO BOSS N AG",
-    "sektor": "Zyklische Konsumgüter"
-  },
   "CBK.DE": {
     "name": "COMMERZBANK AG",
     "sektor": "Finanzwesen"
-  },
-  "COK.DE": {
-    "name": "CANCOM",
-    "sektor": "IT"
   },
   "CON.DE": {
     "name": "CONTINENTAL AG",
@@ -96,7 +92,7 @@
     "sektor": "Zyklische Konsumgüter"
   },
   "DHL.DE": {
-    "name": "DEUTSCHE POST AG",
+    "name": "DHL AG",
     "sektor": "Industrie"
   },
   "DRW3.DE": {
@@ -156,11 +152,11 @@
     "sektor": "Materialien"
   },
   "FRA.DE": {
-    "name": "FRAPORT FRANKFURT AIRPORT SERVICES",
+    "name": "FRAPORT AG",
     "sektor": "Industrie"
   },
   "FRE.DE": {
-    "name": "FRESENIUS SE AND CO KGAA",
+    "name": "FRESENIUS N",
     "sektor": "Gesundheitsversorgung"
   },
   "FTK.DE": {
@@ -275,6 +271,10 @@
     "name": "OTTOBOCK",
     "sektor": "Gesundheitsversorgung"
   },
+  "OHB.DE": {
+    "name": "OHB",
+    "sektor": "Industrie"
+  },
   "P911.DE": {
     "name": "DR ING HC F PORSCHE PRF AG",
     "sektor": "Zyklische Konsumgüter"
@@ -288,7 +288,7 @@
     "sektor": "Zyklische Konsumgüter"
   },
   "QIA.DE": {
-    "name": "QIAGEN NV",
+    "name": "QIAGEN",
     "sektor": "Gesundheitsversorgung"
   },
   "R3NK.DE": {
@@ -319,12 +319,16 @@
     "name": "SAP",
     "sektor": "IT"
   },
+  "SAX.DE": {
+    "name": "STROEER SE",
+    "sektor": "Kommunikation"
+  },
   "SDF.DE": {
     "name": "K+S N AG",
     "sektor": "Materialien"
   },
   "SHA0.DE": {
-    "name": "SHAEFFLER N AG",
+    "name": "SCHAEFFLER N AG",
     "sektor": "Zyklische Konsumgüter"
   },
   "SHL.DE": {
@@ -357,14 +361,14 @@
   },
   "TKA.DE": {
     "name": "THYSSENKRUPP AG",
-    "sektor": "Materialien"
+    "sektor": "Industrie"
   },
   "TKMS.DE": {
     "name": "TKMS AG",
     "sektor": "Industrie"
   },
   "TLX.DE": {
-    "name": "TALANX AG",
+    "name": "TALANX",
     "sektor": "Finanzwesen"
   },
   "TMV.DE": {
