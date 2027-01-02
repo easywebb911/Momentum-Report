@@ -1,5 +1,5 @@
 {
-  "lauf_datum": "2027-01-01",
+  "lauf_datum": "2027-01-02",
   "maerkte": [
     {
       "daten": {
@@ -8,35 +8,29 @@
         "geliefert": 503,
         "ticker_ohne_daten": [],
         "verworfen_je_tag_juengste": {
+          "2026-09-28": 1,
           "2026-09-29": 1,
-          "2026-09-30": 1,
-          "2026-12-31": 503
+          "2026-09-30": 1
         },
         "zeilen_gesamt": 159451,
         "zeilen_verworfen_mit_rohkurs": 0,
-        "zeilen_verworfen_nicht_endlich": 1119,
-        "zeilen_verworfen_ohne_rohkurs": 1119
+        "zeilen_verworfen_nicht_endlich": 616,
+        "zeilen_verworfen_ohne_rohkurs": 616
       },
       "faellige_monate_offen": [
         "2026-12"
       ],
-      "kurse_vom": "2026-12-30",
+      "kurse_vom": "2026-12-31",
       "kursvergleich": {
         "abweichler": [],
         "fonds": "SXR8",
         "grund": "",
         "split_erkannt": [],
-        "stichtag": "2026-12-30",
+        "stichtag": "2026-12-31",
         "verdikt": "ok",
         "verglichen": 501
       },
-      "markt": "us",
-      "monat_zurueckgehalten": {
-        "alarm_faellig": false,
-        "grund": "Titel-Luecke (R2): nur 0 von 503 Titeln mit Kursen haben am Stichtag 2026-12-31 einen bereinigten Kurs (unter der Haelfte).",
-        "monat": "2026-12",
-        "werktage_seit_monatsende": 1
-      }
+      "markt": "us"
     },
     {
       "daten": {
@@ -60,10 +54,10 @@
       "kurse_vom": "2026-12-30",
       "kursvergleich": {
         "abweichler": [],
-        "grund": "",
-        "stichtag": "2026-12-30",
-        "verdikt": "ok",
-        "verglichen": 103
+        "grund": "nur 0 von 103 Titeln waren vergleichbar (0%, noetig 80%). Bei so wenigen Titeln waere „keine Abweichung“ kein Befund, sondern ein Zufall.",
+        "stichtag": null,
+        "verdikt": "entfallen",
+        "verglichen": 0
       },
       "markt": "de",
       "monat_zurueckgehalten": {

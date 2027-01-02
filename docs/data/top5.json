@@ -38,37 +38,37 @@
     },
     "us": {
       "name": "USA",
-      "stichtag": "2026-11-30",
+      "stichtag": "2026-12-31",
       "top5": [
         {
           "rang": 1,
           "score": 100.0,
-          "stichtag": "2026-11-30",
+          "stichtag": "2026-12-31",
           "ticker": "MRNA"
         },
         {
           "rang": 2,
-          "score": 99.79716,
-          "stichtag": "2026-11-30",
-          "ticker": "MU"
+          "score": 99.799599,
+          "stichtag": "2026-12-31",
+          "ticker": "SNDK"
         },
         {
           "rang": 3,
-          "score": 99.59432,
-          "stichtag": "2026-11-30",
+          "score": 99.599198,
+          "stichtag": "2026-12-31",
           "ticker": "DELL"
         },
         {
           "rang": 4,
-          "score": 99.391481,
-          "stichtag": "2026-11-30",
-          "ticker": "LITE"
+          "score": 99.398798,
+          "stichtag": "2026-12-31",
+          "ticker": "OKTA"
         },
         {
           "rang": 5,
-          "score": 99.188641,
-          "stichtag": "2026-11-30",
-          "ticker": "HPE"
+          "score": 99.198397,
+          "stichtag": "2026-12-31",
+          "ticker": "MU"
         }
       ]
     }
